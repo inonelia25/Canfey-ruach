@@ -967,8 +967,10 @@ const CLASS_GOAL=2000, CLASS_PRIZE='פיצה לכל הכיתה 🍕';
 const GREETS=['יא זריז!','אשריך!','תמשיך ככה','כל הכבוד, אלוף','יישר כוח!','רואים את המאמץ'];
 const ZR_CHEER=['יא זריז!','בוקר טוב, אשריך!','תמשיך ככה, זריז!','מקדים למצוות!'];
 
-const QS=new URLSearchParams(location.search);let CODE=QS.get('k');
-try{if(CODE)localStorage.setItem('kr_k',CODE);else CODE=localStorage.getItem('kr_k')}catch(e){}
+const QS=new URLSearchParams(location.search);
+// ?guest = show the app with sample data (for presenting it), never the saved personal code
+const GUEST=QS.has('guest')||QS.has('demo');let CODE=GUEST?null:QS.get('k');
+if(!GUEST)try{if(CODE)localStorage.setItem('kr_k',CODE);else CODE=localStorage.getItem('kr_k')}catch(e){}
 const ONLINE=!!CODE;let ROLE='teacher',ME=-1,LOCAL_N=1e7;
 var TODAY=KR.il(Date.now()).date;
 const WK=(()=>{const k=[];let d=new Date(KR.il(Date.now()).wk+'T12:00:00Z');for(let i=0;i<8;i++){k.unshift(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()-7)}return k})();
@@ -986,7 +988,9 @@ function demoSeed(){const st=KR.init(STUDENTS.map((n,i)=>({id:'d'+i,name:n,first
   st.students[0].values={'חברות':2,'למידה':1};
   st.cls.revealed=['משה','דניאל','יהודה'];
   st.cls.feed=[{id:'f1',s:'אברהם',p:3,t:'שטף כלים',who:'ההורים'},{id:'f2',s:'שמואל',p:3,t:'הכין ארוחת ערב לכל המשפחה',who:'ההורים'},{id:'f3',s:'בנימין',p:3,t:'שמר על האחים',who:'ההורים'}];
-  st.cls.agent={date:TODAY,idx:(new Date().getDate()*7)%st.students.length,status:'pending'};return st}
+  st.cls.agent={date:TODAY,idx:(new Date().getDate()*7)%st.students.length,status:'pending'};
+  try{KR.syncRoster(st,STUDENTS.map((n,i)=>({id:'d'+i,name:n,first:FIRST[n]})))}catch(e){}
+  st.cls.el={stage:'reg',seats:3,v:1,cands:[{s:1,tx:'אני רוצה לארגן טיול כיתתי וחברותות לפני מבחנים',ts:Date.now()},{s:4,tx:'אדאג שכל אחד בכיתה ירגיש שייך',ts:Date.now()}],votes:{},win:[]};return st}
 function pad2(n){return String(n).padStart(2,'0')}function fmtT(m){return pad2(Math.floor(m/60))+':'+pad2(m%60)}function dkey(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
 // fill in fields the screens expect (other students arrive with only a name and class points)
 function derive(){const D=KR.newStudent('','');state.students.forEach(s=>{for(const k in D)if(s[k]===undefined)s[k]=JSON.parse(JSON.stringify(D[k]));
@@ -1793,6 +1797,8 @@ function whenFree(fn,tries=0){if(document.querySelector('#agOv.show,#overlay.sho
 // ===== start =====
 if(ONLINE){$('loader').classList.add('show');api('GET').then(v=>take(v)).catch(offline);
   setInterval(pull,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});addEventListener('online',()=>{flush();pull()})}
+
+if(GUEST)setTimeout(()=>{document.querySelector('.nav [data-r=student]').click();toast('מצב הדגמה · הנתונים לדוגמה')},400);
 </script>
 <div id="rpt"><div class="rin"><div class="rtop"><button class="rx" onclick="rptClose()">✕</button><b style="font:700 16px Gush;flex:1">כנפי רוח · דוח אישי</b></div>
   <h2 id="rName"></h2><div class="rsub" id="rSub"></div>
