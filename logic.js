@@ -51,6 +51,10 @@
       { q: 'מה קרה לבני ישראל ככל שהמצרים עינו אותם יותר (פסוק יב)?', o: ['הם התרבו והתחזקו עוד יותר: "כֵּן יִרְבֶּה וְכֵן יִפְרֹץ"', 'הם ברחו ממצרים', 'מספרם ירד מאוד', 'הם התחילו לעבוד בשביל פרעה מרצונם'], a: 0 }] }); st.cls.mig11 = 1; }
     if (!st.cls.mig12) { (st.cls.quizzes || []).forEach(z => { if (z.id === 'q1') z.title = 'מבדק הצלחה בגמרא'; }); st.cls.mig12 = 1; }
     if (!st.cls.mig13) { (st.cls.quizzes || []).forEach(z => { if (z.id === 'q1') z.until = Date.parse('2026-11-24T18:30:00Z'); }); st.cls.mig13 = 1; }
+    if (!st.cls.mig14) { const ts = Date.parse('2026-12-13T06:45:00Z'), s = st.students.find(x => x.id === 's05');
+      if (s) { const wk = il(ts).wk; s.points += 1.5; s.wallet += 1.5; s.wk[wk] = (s.wk[wk] || 0) + 1.5;
+        s.hist.unshift({ id: 'm14', ts, p: 1.5, t: 'תיקון: הגעה לפני 7:30 שווה 2 נקודות', who: TEACHER, w: 1.5, l: 1.5, g: 0 }); if (s.hist.length > HIST_MAX) s.hist.length = HIST_MAX; }
+      st.cls.mig14 = 1; }
     if (!st.cls.mig10) { const day = '2026-11-09';
       st.students.forEach(s => { const a = (s.arr || []).find(x => x.d === day); if (a && a.t <= 450) zrMark(s, day, 'm10-' + s.id, Date.parse(day + 'T06:00:00Z'), TEACHER); }); st.cls.mig10 = 1; }
     if (!st.cls.mig8) { const wk = il(Date.parse(AUTO_ZR_DAY + 'T10:00:00Z')).wk;
@@ -106,6 +110,8 @@
       s.hist.unshift({ id: id + 'c' + s.crunches.length, ts, p: '🍦', t: `קיבלת קראנץ' ${f}! (מס' ${s.crunches.length})`, who: 'זריזין' }); }
     return true; }
   const HALF_FROM = Date.parse('2026-11-09T08:40:00Z');
+  // from here: check-in before 7:30 = 2 points, 7:30-8:00 = half a point
+  const TWO_FROM = Date.parse('2026-12-13T06:40:00Z');
   // from here, a student's own points no longer add to the class goal (the teacher will decide what does)
   const CLS_LOCK = Date.parse('2026-11-22T11:40:00Z');
   const ZR2_FROM = Date.parse('2026-11-09T16:00:00Z'); // from here: check-in before 7:30 = zariz automatically, pro = all 5 days of the week
@@ -247,7 +253,8 @@
         if (!isT && op.ts >= SUNTHU_FROM) { need(T.dow <= 4, 'בשישי ובשבת אין רישום לתפילה'); need(T.min >= 420 && T.min <= 540, 'אפשר ללחוץ "הגעתי" רק בין 7:00 ל-9:00'); }
         else if (!isT) need(T.min >= 420 && T.min <= 660, 'אפשר ללחוץ "הגעתי" רק בין 7:00 ל-11:00');
         s.arr.push({ d: T.date, t: T.min });
-        if (T.min <= 480) add(s, op.ts >= HALF_FROM ? 0.5 : 2, 'נרשם לתפילה עד 8:00', 'תפילה');
+        if (op.ts >= TWO_FROM) { if (T.min <= 450) add(s, 2, 'נרשם לתפילה לפני 7:30', 'תפילה'); else if (T.min <= 480) add(s, 0.5, 'נרשם לתפילה עד 8:00', 'תפילה'); }
+        else if (T.min <= 480) add(s, op.ts >= HALF_FROM ? 0.5 : 2, 'נרשם לתפילה עד 8:00', 'תפילה');
         if (op.ts >= ZR2_FROM) { /* zariz only after the teacher approves (zr op) */ }
         else if (T.date === AUTO_ZR_DAY && T.min <= 450) giveZr(s, T.date, T.wk, hid('az'), op.ts);
         else if (T.date === '2026-11-09' && T.min <= 450) zrMark(s, T.date, hid('az'), op.ts, TEACHER);
