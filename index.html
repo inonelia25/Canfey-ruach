@@ -512,6 +512,7 @@ body[data-role=teacher] .dhandle{display:block}
 .badge .ic,.badge .ic:before{border-radius:18px!important}
 .tl .dot{border-radius:13px!important}
 .prize .img{border-radius:28px!important}
+.prize.vch{width:270px}.prize.vch .vimg{display:block;width:100%;height:auto;border-radius:16px;margin:0 0 8px}.prize.vch b{min-height:0;font-size:14px;opacity:.85}
 .deed .e{border-radius:18px!important}
 .zs .av,.drawer .dlist button .av{border-radius:14px!important}
 .goal .tg{border-radius:14px!important}
@@ -1127,7 +1128,7 @@ function render(){
   const SEEN=render._seen||(render._seen=new Set());const first=!render._seenInit;render._seenInit=1;
   $('hist').innerHTML=s.hist.slice(0,7).map(h=>`<li class="${!first&&!SEEN.has(h.id)?'new':''}"><div class="dot">${typeof h.p==='number'?'+'+h.p:h.p}</div><div><div class="${h.q?'q':''}">${h.q?'"'+esc(h.t)+'"':esc(h.t)}</div><div class="who">${esc(h.who)}</div></div></li>`).join('');
   s.hist.forEach(h=>SEEN.add(h.id));
-  $('prizes').innerHTML=PRIZES.map((p,i)=>{const out=p.stock===0,lack=s.wallet<p.cost;return `<div class="prize ${out?'out':''}"><div class="img">${esc(p.e)}</div><b>${esc(p.name)}</b><div class="cost">${p.cost} נקודות${p.stock!=null&&!out?` · נשארו ${p.stock}`:''}</div><button class="btn" ${lack||out?'disabled':''} onclick="redeem(${i})">${out?'אזל':lack?'עוד '+(p.cost-s.wallet):'אני רוצה!'}</button></div>`}).join('');
+  $('prizes').innerHTML=PRIZES.map((p,i)=>{const out=p.stock===0,lack=s.wallet<p.cost;return `<div class="prize ${out?'out':''} ${p.img?'vch':''}">${p.img?`<img class="vimg" src="${esc(p.img)}" alt="${esc(p.name)}">`:`<div class="img">${esc(p.e)}</div>`}<b>${esc(p.name)}</b><div class="cost">${p.cost} נקודות${p.stock!=null&&!out?` · נשארו ${p.stock}`:''}</div><button class="btn" ${lack||out?'disabled':''} onclick="redeem(${i})">${out?'אזל':lack?'עוד '+(p.cost-s.wallet):'אני רוצה!'}</button></div>`}).join('');
   if($('homeLeft')){const T=KR.il(Date.now()),lim=KR.homeLimit(T.dow,Date.now()),used=(s.hd&&s.hd[T.date])||0,left=Math.max(0,lim-used);
     $('homeLeft').textContent=ROLE==='parent'?(left?`אפשר לסמן היום עוד ${left} מתוך ${lim}${lim===3?' (ביום שישי אפשר 3)':' · ביום שישי אפשר 3'}`:`סימנתם היום ${lim} מעשים טובים. מחר אפשר שוב 🙂`):'';
     document.querySelectorAll('#homeDeeds .deed,#otherBtn').forEach(b=>b.style.opacity=ROLE==='parent'&&!left?.45:'')}
@@ -1493,7 +1494,7 @@ $('admBody').addEventListener('click',e=>{if(['fix','cls','loc','zr','lv','ann']
   if(admTab==='prizes')draft.prizes.splice(i,1);else if(admTab==='home')draft.home.splice(i,1);else draft.cats[catAt(+row.dataset.c)].splice(i,1);admMark();admRender()});
 $('admSave').onclick=()=>{if(['loc','fix','cls','lv','ann'].includes(admTab)){toast('כאן כל כפתור שומר מיד');return}if(!dirty){toast('אין שינויים');return}let op;
   if(admTab==='zr'){const list=Object.entries(draft.zr||{}).map(([i,n])=>({s:+i,n:+n})).filter(x=>x.n);if(!list.length){toast('לא נכתב אף מספר');return}op={t:'zrAdd',list}}
-  else if(admTab==='prizes')op={t:'cfgPrizes',list:draft.prizes.map(p=>({id:p.id,e:p.e,name:p.name,cost:+p.cost,stock:p.stock===''||p.stock==null?null:+p.stock}))};
+  else if(admTab==='prizes')op={t:'cfgPrizes',list:draft.prizes.map(p=>({id:p.id,e:p.e,name:p.name,cost:+p.cost,stock:p.stock===''||p.stock==null?null:+p.stock,img:p.img}))};
   else if(admTab==='home')op={t:'cfgHome',list:draft.home.map(d=>[d[0],d[1],+d[2]])};
   else{const c={};Object.keys(draft.cats).forEach(k=>c[k]=draft.cats[k].map(d=>[d[0],d[1],+d[2]]));op={t:'cfgDeeds',cats:c}}
   dirty=0;if(act(op)){$('admNote').textContent='';toast(admTab==='zr'?'✓ הזריזין נוספו':'✓ נשמר. התלמידים וההורים יראו את השינוי');renderCats();admRender()}else{dirty=1}};

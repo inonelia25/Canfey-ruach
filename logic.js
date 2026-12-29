@@ -55,6 +55,12 @@
       if (s) { const wk = il(ts).wk; s.points += 1.5; s.wallet += 1.5; s.wk[wk] = (s.wk[wk] || 0) + 1.5;
         s.hist.unshift({ id: 'm14', ts, p: 1.5, t: 'תיקון: הגעה לפני 7:30 שווה 2 נקודות', who: TEACHER, w: 1.5, l: 1.5, g: 0 }); if (s.hist.length > HIST_MAX) s.hist.length = HIST_MAX; }
       st.cls.mig14 = 1; }
+    // vouchers replace the old prizes (Dec 2026)
+    if (!st.cls.mig15) { const C = st.cls.cfg || (st.cls.cfg = defCfg());
+      C.prizes = [{ id: 'v1', e: '🌭', name: 'לחמניה בנקניקיה בקיוסק', cost: 400, stock: null, img: 'v/hotdog.webp' },
+        { id: 'v2', e: '🥤', name: 'ברד בקיוסק', cost: 150, stock: null, img: 'v/barad.webp' },
+        { id: 'v3', e: '🪙', name: '10 ש״ח בקיוסק', cost: 250, stock: null, img: 'v/10nis.webp' },
+        { id: 'v4', e: '🍕', name: 'פיצה אישית ופחית', cost: 500, stock: null, img: 'v/pizza.webp' }]; st.cls.mig15 = 1; }
     if (!st.cls.mig10) { const day = '2026-11-09';
       st.students.forEach(s => { const a = (s.arr || []).find(x => x.d === day); if (a && a.t <= 450) zrMark(s, day, 'm10-' + s.id, Date.parse(day + 'T06:00:00Z'), TEACHER); }); st.cls.mig10 = 1; }
     if (!st.cls.mig8) { const wk = il(Date.parse(AUTO_ZR_DAY + 'T10:00:00Z')).wk;
@@ -213,7 +219,8 @@
       case 'cfgPrizes': { need(isT); need(Array.isArray(op.list) && op.list.length <= 40); const seen = new Set();
         C.prizes = op.list.map((x, k) => { const c = Math.round(+x.cost), st0 = x.stock === '' || x.stock == null ? null : Math.round(+x.stock); need(String(x.name || '').trim(), 'לכל פרס צריך שם'); need(c > 0 && c <= 5000, 'מחיר לא תקין');
           need(st0 == null || (st0 >= 0 && st0 <= 999), 'מלאי לא תקין'); let id = String(x.id || '').slice(0, 20) || hid('p' + k); if (seen.has(id)) id = hid('p' + k); seen.add(id);
-          return { id, e: String(x.e || '🎁').slice(0, 8), name: String(x.name).trim().slice(0, 60), cost: c, stock: st0 }; }); break; }
+          const img = /^v\/[a-z0-9-]+\.webp$/.test(String(x.img || '')) ? x.img : undefined;
+          return { id, e: String(x.e || '🎁').slice(0, 8), name: String(x.name).trim().slice(0, 60), cost: c, stock: st0, img }; }); break; }
       case 'cfgDeeds': { need(isT); const cats = op.cats; need(cats && typeof cats === 'object'); const out = {}; const ks = Object.keys(cats).slice(0, 15);
         ks.forEach(k => { const name = String(k).trim().slice(0, 40); need(name, 'לכל קטגוריה צריך שם'); need(Array.isArray(cats[k]));
           out[name] = cats[k].slice(0, 30).map(d => { const pp = Math.round(+d[2]); need(String(d[1] || '').trim(), 'לכל פעולה צריך שם'); need(pp > 0 && pp <= 50, 'ניקוד בין 1 ל-50'); return [String(d[0] || '⭐').slice(0, 8), String(d[1]).trim().slice(0, 140), pp]; }); });
