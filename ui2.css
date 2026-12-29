@@ -7,7 +7,9 @@ body.ui2on .ui2bar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(
 .ui2bar button.on{color:#f5d27a}.ui2bar button.on svg{stroke:#f5d27a}
 body.ui2on .wrap{padding-bottom:110px}
 /* teacher looking at the student screen: role switch goes to the top */
-body.ui2on[data-role=teacher] .nav{top:calc(8px + env(safe-area-inset-top))!important;bottom:auto!important;z-index:31}
+body.ui2on[data-role=teacher] .nav{bottom:calc(86px + env(safe-area-inset-bottom))!important;top:auto!important;z-index:31;padding:4px!important;background:rgba(0,74,68,.92)!important}
+body.ui2on[data-role=teacher] .nav button{font-size:13px!important;padding:7px 16px!important}
+body.ui2on .demo{display:none!important}
 #v-student>.ui2wait{order:1}#v-student>.ui2climb{order:3}
 .ui2t{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#1d4a63,#0f2c3d)}
 .ui2t svg{width:30px;height:30px}.ui2t.big{width:110px;height:110px;border-radius:32px;margin:0 auto}.ui2t.big svg{width:70px;height:70px}
