@@ -70,7 +70,8 @@ body.ui2on .demo{display:none!important}
 .ovic{width:120px;height:120px;margin:0 auto;display:grid;place-items:center}.ovic svg,.ovic img{width:110px;max-height:110px}
 /* teacher */
 .ui2tw{background:none!important;box-shadow:none!important;border:0!important;padding:4px 18px!important;color:#0f2c3d}
-.ui2tw .ui2it{margin-left:6px;margin-right:6px}
+.ui2tw .ui2it{max-width:320px;margin:0 auto 6px}
+.ui2tw .ui2h{max-width:320px;margin:0 auto 6px}
 .ui2tw .ui2h b{color:#0f2c3d}.ui2tw .ui2h small{color:#2f5c6b}
 .ui2tw .ui2it{background:linear-gradient(160deg,#1d4a63,#0f2c3d);color:#fff;border-radius:16px;padding:6px 12px 6px 8px;margin-bottom:6px;border:0!important;gap:10px}
 .ui2tw .ui2it .ui2t{width:34px;height:34px;background:none}.ui2tw .ui2it .ui2t svg{width:28px;height:28px}
@@ -104,11 +105,11 @@ body.ui2on[data-role=teacher] #ui2Role{bottom:calc(86px + env(safe-area-inset-bo
 
 /* teacher categories */
 .ui2tgrid{background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
-.ui2tgrid .tg button b{padding-left:18px}
-.ui2tgrid .tg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ui2tgrid .tg button{border:0;border-radius:22px;min-height:104px;padding:14px;color:#fff;text-align:right;display:flex;flex-direction:column;justify-content:space-between;gap:10px;cursor:pointer}
-.ui2tgrid .tg button .ui2t{background:rgba(255,255,255,.14);width:40px;height:40px}.ui2tgrid .tg button .ui2t svg{width:26px;height:26px}
-.ui2tgrid .tg button b{font:800 16px/1.25 Gush}
+
+.ui2tgrid .tg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:0 auto}
+.ui2tgrid .tg button{border:0;border-radius:18px;min-height:78px;padding:9px 6px;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.ui2tgrid .tg button .ui2t{background:rgba(255,255,255,.12);width:36px;height:36px;border-radius:12px}.ui2tgrid .tg button .ui2t svg{width:24px;height:24px}
+.ui2tgrid .tg button b{font:800 12.5px/1.2 Gush}
 .tback{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:8px 16px 8px 12px;background:#0f2c3d;color:#f5d27a;font:800 14px Gush;cursor:pointer}
 .tback svg{width:18px;height:18px;stroke:#f5d27a;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ui2tgrid .tcur{display:block;font:900 22px Gush;color:#0f2c3d;margin:12px 4px 0}
