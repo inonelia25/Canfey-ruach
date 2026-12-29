@@ -151,8 +151,33 @@ function roleBtn(){if(document.body.dataset.role!=='teacher'||$('ui2Role'))retur
   b.onclick=e=>{e.stopPropagation();document.body.classList.toggle('navOpen')};
   nav.addEventListener('click',()=>setTimeout(()=>{document.body.classList.remove('navOpen');lab();vis()},30));
   document.addEventListener('click',e=>{if(!e.target.closest('.nav,#ui2Role'))document.body.classList.remove('navOpen')})}
+
+// ---------- teacher: categories as tiles; one opens at a time ----------
+let TCAT=null;try{TCAT=sessionStorage.getItem('kr_tcat')}catch(e){}
+const TIC={b1:'מדליה',bx:'הסוכן X',b2:'זריזין',binit:'חברות',bgrp:'חברות',brpt:'מבדק',bqz:'מבדק',bel:'מבדק',brep:'זריזין',ba:'ארמית',b3:'חברות',b4:'מבדק',b5:'חסד בבית',badm:'מדליה',ui2irT:'נערי הברזל'};
+const TCOL=['#2a9fb0,#1a7584','#1d4a63,#0f2c3d','#3f9a7a,#0D614A','#1a8796,#11606d'];
+function tKey(c){return [...c.classList].find(k=>TIC[k])||c.id}
+function tCards(){return [...document.querySelectorAll('#v-teacher>.card')].filter(c=>!c.classList.contains('ui2tw')&&!c.classList.contains('ui2tgrid'))}
+function tGrid(){const T=$('v-teacher');if(!T||ROLE!=='teacher')return;let g=$('ui2TGrid');if(!g){$('ui2TWait').insertAdjacentHTML('afterend','<div class="card ui2tgrid" id="ui2TGrid"></div>');g=$('ui2TGrid')}
+  const C=tCards();const name=c=>{const h=c.querySelector('.ch');return h?h.textContent.replace(/^[^\u0590-\u05FFA-Za-z]+/,'').replace(/·\s*$/,'').trim():''};
+  if(TCAT&&!C.some(c=>tKey(c)===TCAT))TCAT=null;
+  if(!TCAT){g.innerHTML='<div class="tg">'+C.map((c,i)=>`<button data-k="${tKey(c)}" style="background:linear-gradient(160deg,${TCOL[i%4]})">${tile(TIC[tKey(c)]||'מדליה')}<b>${esc(name(c).split('·')[0].trim())}</b></button>`).join('')+'</div>';
+    g.querySelectorAll('button').forEach(b=>b.onclick=()=>tOpen(b.dataset.k))}
+  else{const c=C.find(c=>tKey(c)===TCAT);g.innerHTML=`<button class="tback" onclick="ui2TBack()"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>כל הקטגוריות</button>`}
+  C.forEach(c=>c.classList.toggle('ui2hid',tKey(c)!==TCAT));const j=$('tJump');if(j)j.style.display='none'}
+function tOpen(k){TCAT=k;try{sessionStorage.setItem('kr_tcat',k)}catch(e){}tGrid();scrollTo({top:0})}
+window.ui2TBack=()=>{TCAT=null;try{sessionStorage.removeItem('kr_tcat')}catch(e){}QZV=null;tGrid();scrollTo({top:0})};
+window.ui2Jump=q=>{const e=document.querySelector('#v-teacher '+q);if(!e)return;const c=e.closest('.card')||e;tOpen(tKey(c));c.classList.add('ui2flash');setTimeout(()=>c.classList.remove('ui2flash'),1600)};
+// quizzes: a tile per quiz, tap to see its grades, back to all
+let QZV=null;
+function qzTiles(){const tb=$('qzTBody');if(!tb||ROLE!=='teacher')return;const L=qzList();if(!L.length)return;
+  if(QZV&&L.find(z=>z.id===QZV)){const sel=tb.querySelector('.qzsel');if(sel)sel.outerHTML=`<button class="tback qzb" onclick="ui2QzBack()"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>כל המבדקים</button><h3 class="qzt">${esc(L.find(z=>z.id===QZV).title)}</h3>`;return}
+  QZV=null;const n=state.students.length;
+  tb.innerHTML='<div class="qzg">'+L.map(z=>{const R=Object.values(z.res||{}).filter(r=>r.sc!=null),avg=R.length?Math.round(R.reduce((a,r)=>a+r.sc,0)/R.length):null;const st=z.open?(qzLate(z)?'הזמן נגמר':'פתוח'):'סגור';
+    return `<button onclick="ui2QzOpen('${z.id}')"><span class="st ${z.open&&!qzLate(z)?'on':''}">${st}</span><b>${esc(z.title)}</b><span class="nm"><i>${R.length}/${n}</i> ענו${avg!=null?` · ממוצע <i>${avg}</i>`:''}</span></button>`}).join('')+'</div>'}
+window.ui2QzOpen=id=>{QZV=id;qzSel=id;renderQz();qzTiles()};window.ui2QzBack=()=>{QZV=null;renderQz();qzTiles()};
 // ---------- hook ----------
-function all(){setup();try{roleBtn();wait();climb();iron();prizes();tWait();ironT()}catch(e){console.error(e)}vis()}
+function all(){setup();try{roleBtn();qzTiles();wait();climb();iron();prizes();tWait();ironT();tGrid()}catch(e){console.error(e)}vis()}
 const _r=render;window.render=render=function(){_r.apply(this,arguments);all()};
 if(document.readyState!=='loading')setTimeout(all,0);else addEventListener('DOMContentLoaded',all);
 })();

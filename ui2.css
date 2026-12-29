@@ -3,9 +3,9 @@
 .btn{background-size:cover!important}
 .ui2hid{display:none!important}
 .ui2bar{display:none}
-body.ui2on .ui2bar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:540px;margin:0 auto;height:66px;border-radius:24px;background:rgba(0,74,68,.96);justify-content:space-around;align-items:center;z-index:30;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.ui2bar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 11px Gush,sans-serif;color:#9cc7bf;width:68px;padding:6px 0;cursor:pointer}
-.ui2bar svg{width:24px;height:24px;stroke:#9cc7bf;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.ui2on .ui2bar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:540px;margin:0 auto;height:66px;border-radius:24px;background:linear-gradient(160deg,#1d4a63,#0f2c3d);justify-content:space-around;align-items:center;z-index:30;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ui2bar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 11px Gush,sans-serif;color:#a9c4d1;width:68px;padding:6px 0;cursor:pointer}
+.ui2bar svg{width:24px;height:24px;stroke:#a9c4d1;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ui2bar button.on{color:#f5d27a}.ui2bar button.on svg{stroke:#f5d27a}
 body.ui2on .wrap{padding-bottom:110px}
 /* teacher looking at the student screen: role switch goes to the top */
@@ -88,10 +88,32 @@ body.ui2on .demo{display:none!important}
 
 /* teacher view switch: one button, opens the three views */
 body[data-role=teacher] .nav{display:none!important}
-body[data-role=teacher].navOpen .nav{display:flex!important;flex-direction:column;gap:4px;left:14px!important;right:auto!important;margin:0!important;transform:none!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;top:auto!important;border-radius:22px!important;padding:6px!important;background:rgba(0,74,68,.96)!important;z-index:200!important}
+body[data-role=teacher].navOpen .nav{display:flex!important;flex-direction:column;gap:4px;left:14px!important;right:auto!important;margin:0!important;transform:none!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;top:auto!important;border-radius:22px!important;padding:6px!important;background:linear-gradient(160deg,#1d4a63,#0f2c3d)!important;z-index:200!important}
 body.ui2on[data-role=teacher].navOpen .nav{bottom:calc(144px + env(safe-area-inset-bottom))!important}
 body[data-role=teacher].navOpen .nav button{padding:10px 22px!important;font-size:15px!important}
 #ui2Role{display:none}
-body[data-role=teacher] #ui2Role{display:flex;position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:199;align-items:center;gap:6px;border:0;border-radius:99px;padding:9px 14px 9px 12px;background:rgba(0,74,68,.96);color:#f5d27a;font:800 14px Gush;cursor:pointer}
+body[data-role=teacher] #ui2Role{display:flex;position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:199;align-items:center;gap:6px;border:0;border-radius:99px;padding:9px 14px 9px 12px;background:linear-gradient(160deg,#1d4a63,#0f2c3d);color:#f5d27a;font:800 14px Gush;cursor:pointer}
 body.ui2on[data-role=teacher] #ui2Role{bottom:calc(86px + env(safe-area-inset-bottom))}
 #ui2Role svg{width:22px;height:22px;stroke:#f5d27a;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* teacher categories */
+.ui2tgrid{background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+.ui2tgrid .tg button b{padding-left:18px}
+.ui2tgrid .tg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ui2tgrid .tg button{border:0;border-radius:22px;min-height:104px;padding:14px;color:#fff;text-align:right;display:flex;flex-direction:column;justify-content:space-between;gap:10px;cursor:pointer}
+.ui2tgrid .tg button .ui2t{background:rgba(255,255,255,.14);width:40px;height:40px}.ui2tgrid .tg button .ui2t svg{width:26px;height:26px}
+.ui2tgrid .tg button b{font:800 16px/1.25 Gush}
+.tback{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:8px 16px 8px 12px;background:#0f2c3d;color:#f5d27a;font:800 14px Gush;cursor:pointer}
+.tback svg{width:18px;height:18px;stroke:#f5d27a;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ui2tgrid .tcur{display:block;font:900 22px Gush;color:#0f2c3d;margin:12px 4px 0}
+/* quiz colors: night blue + teal instead of brown */
+.bqz{background:linear-gradient(160deg,#1d4a63,#0f2c3d)!important}.bqz .sub{color:#cfe6ea!important}
+.qzsel button.on{background:var(--gt)!important;color:#3a2604!important}
+#qz{background:linear-gradient(170deg,#1d4a63,#0b2733)!important}#qz .bar{background:linear-gradient(transparent,#0b2733 35%)!important}
+#qz .op.on{background:var(--gt)!important;color:#3a2604!important}
+.bel{background:linear-gradient(160deg,#2a9fb0,#11606d)!important}
+.qzg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qzg button{border:0;border-radius:20px;padding:14px;background:rgba(255,255,255,.1);color:#fff;text-align:right;display:flex;flex-direction:column;gap:8px;cursor:pointer;min-height:118px}
+.qzg b{font:800 15.5px/1.3 Gush;flex:1}.qzg .nm{font:600 13px Gush;color:#cfe6ea}.qzg .nm i{font-style:normal;font-weight:900;color:#f5d27a}
+.qzg .st{align-self:flex-start;font:800 11.5px Gush;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.14)}.qzg .st.on{background:#3f9a7a}
+.qzb{margin-bottom:4px}.qzt{font:900 20px Gush;margin:10px 0 6px;color:#fff}
