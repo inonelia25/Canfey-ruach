@@ -72,3 +72,12 @@ body.ui2on[data-role=teacher] .nav{top:calc(8px + env(safe-area-inset-top))!impo
 .ui2flash{animation:ui2f 1.5s}@keyframes ui2f{0%,60%{box-shadow:0 0 0 4px #f5d27a}100%{box-shadow:none}}
 .irT{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.irT button{border:0;border-radius:14px;height:54px;background:rgba(0,0,0,.08);font:900 18px Gush;color:#123447;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
 .irT button small{font:700 11px Gush}.irT button.on{background:#123447;color:#fff}.irT button:disabled{opacity:.35}
+
+/* my light */
+#v-student>.ui2light{order:1}
+.ui2light{background:linear-gradient(170deg,#1d4a63 0,#123447 50%,#0f2c3d 100%)!important;color:#fff;box-shadow:none!important;border:0!important}
+.ui2light svg{display:block;width:100%;max-width:360px;margin:-6px auto -4px}
+.ui2light .lg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.ui2light .lg div{background:rgba(255,255,255,.07);border-radius:16px;padding:9px 12px}
+.ui2light .lg b{font:900 20px Gush;color:#f5d27a;margin-left:6px}.ui2light .lg span{font:800 15px Gush}.ui2light .lg small{display:block;font:500 12px Gush;opacity:.75}
+.ui2light .lq{font:600 14px/1.5 Gush;opacity:.85;margin:10px 2px 0;text-align:center}
