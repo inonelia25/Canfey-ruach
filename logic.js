@@ -61,6 +61,10 @@
         { id: 'v2', e: '🥤', name: 'ברד בקיוסק', cost: 150, stock: null, img: 'v/barad.webp' },
         { id: 'v3', e: '🪙', name: '10 ש״ח בקיוסק', cost: 250, stock: null, img: 'v/10nis.webp' },
         { id: 'v4', e: '🍕', name: 'פיצה אישית ופחית', cost: 500, stock: null, img: 'v/pizza.webp' }]; st.cls.mig15 = 1; }
+    // Aramaic words from the proofs (ת״ש) of בבא קמא כז:–כח.
+    if (!st.cls.mig16) { st.cls.aram = [['תָּא שְׁמַע', 'בוא ושמע'], ['יְחִידָאָה', 'יחיד (דעה של אחד)'], ['רַבָּנַן', 'החכמים'], ['פְּלִיגֵי עֲלֵיהּ', 'חולקים עליו'], ['לֵימָא', 'נאמר'],
+      ['מְסַיֵּיעַ לֵיהּ', 'מסייע לו'], ['תְּיוּבְתָּא', 'קושיה שמפילה את הדעה'], ['בְּמַאי עָסְקִינַן', 'במה אנו עוסקים'], ['מַאי לָאו', 'האם לא?'], ['הָתָם', 'שם']];
+      st.cls.aramV = (st.cls.aramV || 1) + 1; st.cls.mig16 = 1; }
     if (!st.cls.mig10) { const day = '2026-11-09';
       st.students.forEach(s => { const a = (s.arr || []).find(x => x.d === day); if (a && a.t <= 450) zrMark(s, day, 'm10-' + s.id, Date.parse(day + 'T06:00:00Z'), TEACHER); }); st.cls.mig10 = 1; }
     if (!st.cls.mig8) { const wk = il(Date.parse(AUTO_ZR_DAY + 'T10:00:00Z')).wk;
