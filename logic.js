@@ -61,10 +61,6 @@
         { id: 'v2', e: '🥤', name: 'ברד בקיוסק', cost: 150, stock: null, img: 'v/barad.webp' },
         { id: 'v3', e: '🪙', name: '10 ש״ח בקיוסק', cost: 250, stock: null, img: 'v/10nis.webp' },
         { id: 'v4', e: '🍕', name: 'פיצה אישית ופחית', cost: 500, stock: null, img: 'v/pizza.webp' }]; st.cls.mig15 = 1; }
-    // Aramaic words from the proofs (ת״ש) of בבא קמא כז:–כח.
-    if (!st.cls.mig16) { st.cls.aram = [['תָּא שְׁמַע', 'בוא ושמע'], ['יְחִידָאָה', 'יחיד (דעה של אחד)'], ['רַבָּנַן', 'החכמים'], ['פְּלִיגֵי עֲלֵיהּ', 'חולקים עליו'], ['לֵימָא', 'נאמר'],
-      ['מְסַיֵּיעַ לֵיהּ', 'מסייע לו'], ['תְּיוּבְתָּא', 'קושיה שמפילה את הדעה'], ['בְּמַאי עָסְקִינַן', 'במה אנו עוסקים'], ['מַאי לָאו', 'האם לא?'], ['הָתָם', 'שם']];
-      st.cls.aramV = (st.cls.aramV || 1) + 1; st.cls.mig16 = 1; }
     if (!st.cls.mig10) { const day = '2026-11-09';
       st.students.forEach(s => { const a = (s.arr || []).find(x => x.d === day); if (a && a.t <= 450) zrMark(s, day, 'm10-' + s.id, Date.parse(day + 'T06:00:00Z'), TEACHER); }); st.cls.mig10 = 1; }
     if (!st.cls.mig8) { const wk = il(Date.parse(AUTO_ZR_DAY + 'T10:00:00Z')).wk;
@@ -81,6 +77,10 @@
     if (!st.cls.mig3) { st.cls.aram = [['לֵיהּ','לו'],['פַּנְדָּא דְּמָרָא','בית היד של המעדר'],['קוּפִינָא דְּמָרָא','הברזל של המעדר'],['קְנָסָא','קנס'],['שְׁלַח לֵיהּ','שאל אותו'],['מַאי','מה'],['קָא מַגְבֵּית','גובה (מלשון לגבות)'],['אֵימָא לִי','אמור לי'],['גּוּפָא דְּעוּבְדָּא','גוף המעשה (מקרה)'],['הֵיכִי הֲוָה','איך היה']]; st.cls.mig3 = 1; }
     if (!st.cls.mig2) { const k = st.cls.cfg.cats['כיתה'] || (st.cls.cfg.cats['כיתה'] = []); if (!k.some(d => d[1] === 'היה עם ציוד על השולחן')) k.unshift(['🎒', 'היה עם ציוד על השולחן', 3]); st.cls.mig2 = 1; }
     if (!st.cls.mig1) { st.students.forEach(s => { s.goals = (s.goals || []).filter(g => KEEP_SUB.test(g.sub || '')); }); st.cls.mig1 = 1; }
+    // Aramaic words from the proofs (ת״ש) of בבא קמא כז:–כח.
+    if (!st.cls.mig16) { st.cls.aram = [['תָּא שְׁמַע', 'בוא ושמע'], ['יְחִידָאָה', 'יחיד (דעה של אחד)'], ['רַבָּנַן', 'החכמים'], ['פְּלִיגֵי עֲלֵיהּ', 'חולקים עליו'], ['לֵימָא', 'נאמר'],
+      ['מְסַיֵּיעַ לֵיהּ', 'מסייע לו'], ['תְּיוּבְתָּא', 'קושיה שמפילה את הדעה'], ['בְּמַאי עָסְקִינַן', 'במה אנו עוסקים'], ['מַאי לָאו', 'האם לא?'], ['הָתָם', 'שם']];
+      st.cls.aramV = (st.cls.aramV || 1) + 1; st.cls.mig16 = 1; }
     st.students = roster.map(r => { const s = by[r.id] || newStudent(r.id, r.name); s.name = r.name; s.first = r.first || r.name.split(' ')[0]; if (r.deal && !s.dealSet) { s.deal = r.deal; s.dealSet = 1; } return s; });
     return st;
   }
