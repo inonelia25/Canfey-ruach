@@ -38,7 +38,7 @@ function view(st, me, R) {
   const ag = KR.agentFor(st, T.date, process.env.KR_SECRET || R.teacher);
   const base = { role: me.role, me: me.a, today: T.date, now: T.min, n: st.n };
   if (me.role === 'teacher') return Object.assign(base, { students: st.students, cls: Object.assign({}, st.cls, { agent: ag }) });
-  const students = st.students.map((s, i) => i === me.a ? s : { id: s.id, name: s.name, first: s.first, goalPts: s.goalPts });
+  const wk = KR.il(Date.now()).wk; const students = st.students.map((s, i) => i === me.a ? s : { id: s.id, name: s.name, first: s.first, goalPts: s.goalPts, cw: (s.wk || {})[wk] > 0 ? 1 : 0 });
   const agent = { date: ag.date, status: ag.status, idx: ag.status === 'yes' ? ag.idx : -1 };
   return Object.assign(base, { students, cls: { bonus: st.cls.bonus, feed: [], agent, revealed: st.cls.revealed, aram: st.cls.aram, aramV: st.cls.aramV || 1, ann: st.cls.ann || [], cfg: st.cls.cfg, el: elView(st.cls.el, me.a), quizzes: quizView(st.cls.quizzes, me.a), reqs: (st.cls.reqs || []).filter(q => q.list.includes(me.a)), tests: st.cls.tests || [] } });
 }

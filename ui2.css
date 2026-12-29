@@ -1,0 +1,74 @@
+/* כנפי רוח · new design layer (bottom tabs, today window, Iron Boys, class climb, slim prizes) */
+.ui2hid{display:none!important}
+.ui2bar{display:none}
+body.ui2on .ui2bar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:540px;margin:0 auto;height:66px;border-radius:24px;background:rgba(0,74,68,.96);justify-content:space-around;align-items:center;z-index:30;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ui2bar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 11px Gush,sans-serif;color:#9cc7bf;width:68px;padding:6px 0;cursor:pointer}
+.ui2bar svg{width:24px;height:24px;stroke:#9cc7bf;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ui2bar button.on{color:#f5d27a}.ui2bar button.on svg{stroke:#f5d27a}
+body.ui2on .wrap{padding-bottom:110px}
+/* teacher looking at the student screen: role switch goes to the top */
+body.ui2on[data-role=teacher] .nav{top:calc(8px + env(safe-area-inset-top))!important;bottom:auto!important;z-index:31}
+#v-student>.ui2wait{order:1}#v-student>.ui2climb{order:3}
+.ui2t{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#1d4a63,#0f2c3d)}
+.ui2t svg{width:30px;height:30px}.ui2t.big{width:110px;height:110px;border-radius:32px;margin:0 auto}.ui2t.big svg{width:70px;height:70px}
+.ui2h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.ui2h b{font:900 19px Gush}.ui2h small{font:600 13px Gush;opacity:.8}
+.ui2it{display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer}
+.ui2it+.ui2it{border-top:1px solid rgba(255,255,255,.22)}
+.ui2it .tx{flex:1;min-width:0}.ui2it .tx b{display:block;font:800 16px Gush}.ui2it .tx small{font:500 13px Gush;opacity:.85}
+.ui2it .pl{flex:none;font:800 13px Gush;padding:7px 13px;border-radius:99px;background:#fff;color:#00666b}
+.ui2it .pl.w{background:#f3dea6;color:#7a520a}.ui2it .pl.ok{background:rgba(255,255,255,.25);color:#fff}
+.ui2wait{background:rgba(23,105,112,.55)!important;color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:none!important;border:0!important}
+/* class climb */
+.ui2climb{background:linear-gradient(180deg,#7fdbe7 0,#61d0df 120px,#3bb9c7 320px,#2a9fb0 100%)!important;color:#fff;padding-bottom:18px!important;box-shadow:none!important;border:0!important;overflow:hidden}
+.ui2ch{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.ui2ch h2{font:900 24px Gush;margin:0}.ui2ch p{font:600 14px Gush;color:#e2f7f8;margin:2px 0 0}
+.mdls{display:flex;align-items:center;gap:2px;font:900 15px Gush;background:rgba(15,44,61,.35);padding:4px 10px 4px 6px;border-radius:99px;flex:none}
+.ui2climb .mtn{display:flex;justify-content:center;margin:4px -6px 0}.ui2climb .mtn svg{width:100%;max-width:330px;height:auto}
+.ui2climb .rp{text-align:center;margin-top:6px}.ui2climb .rp b{font:900 16px Gush}.ui2climb .rp small{font:600 13px Gush;color:#e2f7f8}
+.dts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:9px 8px 7px}.dts i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.35)}
+.dts i.on{background:linear-gradient(135deg,#fde29a,#e2ac45 50%,#fbd36f)}
+.ui2climb .qt{text-align:center;margin-top:12px;font:800 15px/1.45 Gush;color:#0f2c3d}
+/* Iron Boys */
+.ui2ir1,.ui2ir2{color:#123447;box-shadow:none!important;border:0!important}
+.ui2ir1{background:linear-gradient(180deg,#d9f1f4 0,#bfe6ec 100%)!important}
+.ui2ir2{background:linear-gradient(180deg,#e3f6f9 0,#c4e9ef 260px,#5fb3c1 520px,#1f6f7d 100%)!important}
+.ui2ih{display:flex;align-items:center;gap:12px;margin-bottom:12px}.ui2ih img{width:70px;height:70px;object-fit:contain}.ui2ih h2{font:900 23px Gush;margin:0}.ui2ih p{font:600 13.5px Gush;margin:0;color:#3d5a6a}
+.ui2ir1 .sets{display:flex;gap:10px}.ui2ir1 .sets button{flex:1;border:0;border-radius:20px;padding:12px 8px;background:rgba(255,255,255,.6);color:#123447;cursor:pointer}
+.ui2ir1 .sets b{display:block;font:900 22px Gush;direction:ltr}.ui2ir1 .sets small{font:600 12.5px Gush}
+.ui2ir1 .sets button.on{background:linear-gradient(160deg,#1d4a63,#0f2c3d);color:#fff}
+.rnds{margin-top:10px}.rnd{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(18,52,71,.1);cursor:pointer}
+.rnd .rn{width:44px;height:44px;border-radius:14px;background:#123447;color:#fff;display:grid;place-items:center;font:900 21px Gush;flex:none}
+.rnd .rt{flex:1;font:700 15.5px/1.35 Gush}.rnd .ck{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:900 16px Gush;color:#fff;background:rgba(18,52,71,.14);flex:none;transition:.2s}
+.rnd .ck.on{background:#1a8796;transform:scale(1.08)}
+.ui2ir1 .add{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.ui2ir1 .add>span{font:800 13.5px Gush;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.75);color:#123447;cursor:pointer;display:flex;align-items:center;gap:8px}
+.ui2ir1 .add>span.on{background:#123447;color:#fff}.ui2ir1 .add button{border:0;background:rgba(255,255,255,.2);color:#fff;width:24px;height:24px;border-radius:50%;font:900 15px Gush;padding:0}
+.ui2gold,.ui2gold:disabled{background:linear-gradient(135deg,rgba(253,215,111,.6),rgba(226,172,69,.12) 55%,rgba(253,215,111,.45)),url(bg6.jpg) center/cover;background:linear-gradient(135deg,#fde29a,#e2ac45 50%,#fbd36f)!important;color:#3a2604!important;font-weight:900!important}
+.ui2gold:disabled{opacity:.45}
+.irdone{text-align:center;padding:6px 0 4px}.irdone b{display:block;font:900 24px Gush;margin-top:4px}.irdone small{font:600 14px Gush;color:#3d5a6a}
+.hero2{text-align:center}.hero2 .st{font:900 28px Gush;margin-top:-4px}.hero2 .st small{display:block;font:700 14px Gush;color:#2f5c6b;margin-top:2px}
+.hero2 .stg{font:700 12.5px Gush;color:#2f5c6b;margin-top:6px}.hero2 .stg b{color:#123447;font-weight:900}
+.ui2ir2 .strip{display:flex;justify-content:space-between;align-items:flex-end;margin:16px -4px 0}
+.ui2ir2 .ds{text-align:center;font:800 12px Gush;flex:1}.ui2ir2 .ds .gl{height:46px;display:grid;place-items:end center}
+.ui2ir2 .g2{margin:20px 4px 0;color:#fff}.ui2ir2 .g2 .r{display:flex;justify-content:space-between;font:800 15px Gush;margin-bottom:7px}
+.ui2ir2 .g2 .tr{height:8px;border-radius:9px;background:rgba(255,255,255,.28)}.ui2ir2 .g2 .tr i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#fde29a,#e2ac45 50%,#fbd36f)}
+.ui2ir2 .gset{margin-top:18px;display:grid;gap:8px;color:#fff;font:700 14px Gush}.ui2ir2 .gset label{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ui2ir2 .gset select,.ui2ir2 .gset input{width:90px;border:0;border-radius:12px;padding:8px;font:800 16px Gush;text-align:center}
+.ui2ir2 .lnk{border:0;background:none;color:#e2f7f8;font:700 13px Gush;text-decoration:underline;margin-top:10px;cursor:pointer}
+.ui2ir2 .prz{margin:18px 4px 4px;display:flex;align-items:center;gap:12px;color:#fff;font:700 14.5px/1.35 Gush}
+.ui2ir2 .prz .num{font:900 42px/1 Gush;direction:ltr;unicode-bidi:isolate;color:#f5d27a}
+/* prizes */
+.ui2pz{display:block!important}.ui2pz .sec{font:900 16px Gush;padding:8px 2px 6px;display:flex;justify-content:space-between;align-items:baseline}.ui2pz .sec small{font:700 12.5px Gush;opacity:.75}
+.ui2pz .vc{height:70px;border-radius:20px;margin-bottom:8px;display:flex;align-items:center;gap:12px;padding:0 14px;background:radial-gradient(120% 140% at 80% 20%,#1d5a6c 0,#0f3443 55%,#0b2733 100%);color:#fff}
+.ui2pz .vc.cls{background:radial-gradient(120% 140% at 80% 20%,#2a9fb0 0,#1a7584 55%,#11606d 100%)}
+.ui2pz .ic{width:50px;height:50px;flex:none;display:grid;place-items:center;border-radius:15px;background:rgba(255,255,255,.08)}
+.ui2pz .ic svg,.ui2pz .ic img{max-width:40px;max-height:40px}.ui2pz .pc{display:flex;align-items:flex-end}.ui2pz .pc svg{width:30px}.ui2pz .pc img{height:22px}
+.ui2pz .tx{flex:1;min-width:0}.ui2pz .tx b{display:block;font:900 16px Gush;color:#f5d27a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ui2pz .tx small{font:600 12px Gush;color:#bfe3e8}
+.ui2pz .pr{flex:none;border:0;font:900 15px Gush;color:#3a2604;padding:8px 13px;border-radius:99px;background:linear-gradient(135deg,#fde29a,#e2ac45 50%,#fbd36f);cursor:pointer}
+.ui2pz .pr.no{background:rgba(255,255,255,.14);color:#cfe6ea;font-size:12.5px}
+.ui2pz .lock{flex:none;font:800 12px/1.3 Gush;color:#fff;background:rgba(15,44,61,.4);padding:6px 10px;border-radius:99px;text-align:center}
+.ovic{width:120px;height:120px;margin:0 auto;display:grid;place-items:center}.ovic svg,.ovic img{width:110px;max-height:110px}
+/* teacher */
+.ui2tw{background:linear-gradient(160deg,#1d4a63,#0f2c3d)!important;color:#fff}
+.ui2tw .ui2it.hot .pl{background:#f3dea6;color:#7a520a}
+.ui2flash{animation:ui2f 1.5s}@keyframes ui2f{0%,60%{box-shadow:0 0 0 4px #f5d27a}100%{box-shadow:none}}
+.irT{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.irT button{border:0;border-radius:14px;height:54px;background:rgba(0,0,0,.08);font:900 18px Gush;color:#123447;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.irT button small{font:700 11px Gush}.irT button.on{background:#123447;color:#fff}.irT button:disabled{opacity:.35}

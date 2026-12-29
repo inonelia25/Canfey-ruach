@@ -78,6 +78,13 @@
     if (!st.cls.mig2) { const k = st.cls.cfg.cats['כיתה'] || (st.cls.cfg.cats['כיתה'] = []); if (!k.some(d => d[1] === 'היה עם ציוד על השולחן')) k.unshift(['🎒', 'היה עם ציוד על השולחן', 3]); st.cls.mig2 = 1; }
     if (!st.cls.mig1) { st.students.forEach(s => { s.goals = (s.goals || []).filter(g => KEEP_SUB.test(g.sub || '')); }); st.cls.mig1 = 1; }
     // Aramaic words from the proofs (ת״ש) of בבא קמא כז:–כח.
+    if (!st.cls.mig17) { const C = st.cls.cfg || (st.cls.cfg = defCfg()); const ICN = { v1: 'hot', v2: 'slush', v3: 'coin', v4: 'pizza' }, SUB = { v1: 'שובר לקיוסק של הישיבה', v2: 'שובר לקיוסק של הישיבה', v3: 'שובר לקיוסק של הישיבה', v4: 'שובר מהמחנך' };
+      C.prizes.forEach(p => { if (ICN[p.id]) { p.ic = ICN[p.id]; p.sub = SUB[p.id]; p.name = p.name.replace(' בקיוסק', ''); } });
+      if (!C.prizes.find(p => p.id === 'v5')) C.prizes.push({ id: 'v5', e: '🪑', name: 'לשבת ליד מי שאני רוצה', cost: 300, stock: null, ic: 'seat', sub: 'ליום שלם, בתיאום עם המחנך' });
+      if (!C.prizes.find(p => p.id === 'v6')) C.prizes.push({ id: 'v6', e: '📝', name: 'פטור משיעורי בית', cost: 350, stock: null, ic: 'hw', sub: 'ביום אחד לבחירתך' });
+      if (!C.prizes.find(p => p.id === 'c1')) C.prizes.push({ id: 'c1', e: '⚽', name: 'משחק בסינתטי', cost: 2500, stock: null, ic: 'field', sub: 'כל הכיתה יוצאת למגרש', cls: 1 });
+      if (!C.prizes.find(p => p.id === 'c2')) C.prizes.push({ id: 'c2', e: '🍕', name: 'פיצה לכל הכיתה', cost: 2500, stock: null, ic: 'fam', sub: 'ארוחה כיתתית משותפת', cls: 1 });
+      st.cls.mig17 = 1; }
     if (!st.cls.mig16) { st.cls.aram = [['תָּא שְׁמַע', 'בוא ושמע'], ['יְחִידָאָה', 'יחיד (דעה של אחד)'], ['רַבָּנַן', 'החכמים'], ['פְּלִיגֵי עֲלֵיהּ', 'חולקים עליו'], ['לֵימָא', 'נאמר'],
       ['מְסַיֵּיעַ לֵיהּ', 'מסייע לו'], ['תְּיוּבְתָּא', 'קושיה שמפילה את הדעה'], ['בְּמַאי עָסְקִינַן', 'במה אנו עוסקים'], ['מַאי לָאו', 'האם לא?'], ['הָתָם', 'שם']];
       st.cls.aramV = (st.cls.aramV || 1) + 1; st.cls.mig16 = 1; }
@@ -124,6 +131,10 @@
   const TWO_FROM = Date.parse('2026-12-13T06:40:00Z');
   // from here, a student's own points no longer add to the class goal (the teacher will decide what does)
   const CLS_LOCK = Date.parse('2026-11-22T11:40:00Z');
+  // from here, every point a student earns adds to the class climb again (2,500 per summit)
+  const CLS_OPEN = Date.parse('2026-12-29T20:00:00Z');
+  const lockedG = ts => ts >= CLS_LOCK && ts < CLS_OPEN;
+  const IRON_WEEK = 18;
   const ZR2_FROM = Date.parse('2026-11-09T16:00:00Z'); // from here: check-in before 7:30 = zariz automatically, pro = all 5 days of the week
   class Bad extends Error {}
   const need = (c, m) => { if (!c) throw new Bad(m || 'לא מורשה'); };
@@ -137,7 +148,7 @@
     let hk = 0;
     const hist = (s, h) => { s.hist.unshift(Object.assign({ id: hid(hk++), ts: op.ts }, h)); if (s.hist.length > HIST_MAX) s.hist.length = HIST_MAX; };
     const feed = f => { st.cls.feed.unshift(Object.assign({ id: hid(hk++), ts: op.ts }, f)); if (st.cls.feed.length > FEED_MAX) st.cls.feed.length = FEED_MAX; };
-    const add = (s, p, t, who, q, noGoal) => { if (op.ts >= CLS_LOCK) noGoal = 1; s.points += p; s.wallet += p; if (!noGoal) s.goalPts += p; s.wk[T.wk] = (s.wk[T.wk] || 0) + p; hist(s, { p, t, who, q: q ? 1 : 0, w: p, l: p, g: noGoal ? 0 : p }); };
+    const add = (s, p, t, who, q, noGoal) => { if (lockedG(op.ts)) noGoal = 1; s.points += p; s.wallet += p; if (!noGoal) s.goalPts += p; s.wk[T.wk] = (s.wk[T.wk] || 0) + p; hist(s, { p, t, who, q: q ? 1 : 0, w: p, l: p, g: noGoal ? 0 : p }); };
     const crunch = s => { while (s.zr >= 15) { s.zr -= 15; const f = s.flavor || 'שוקולד נוגט'; s.crunches.push(f); add(s, 4, 'בונוס 15 זריזין', 'זריזין', 0, 1);
       hist(s, { p: '🍦', t: `קיבלת קראנץ' ${f}! (מס' ${s.crunches.length})`, who: 'זריזין' }); } };
 
@@ -218,13 +229,27 @@
         z.res[op.a] = { ans, ok, sc: ok == null ? null : Math.round(ok / z.qs.length * 100), ts: op.ts }; break; }
       case 'annDel': { need(isT); st.cls.ann = (st.cls.ann || []).filter(a => a.id !== op.id); break; }
       case 'msg': { need(isT); S(op.s).msg = String(op.tx || '').slice(0, 500); break; }
-      case 'redeem': { need(r !== 'parent' && own(op.s)); const s = S(op.s), p = C.prizes.find(x => x.id === op.pz); need(p, 'הפרס לא קיים'); need(p.stock == null || p.stock > 0, 'הפרס אזל'); need(s.wallet >= p.cost, 'אין מספיק נקודות');
+      case 'iron': { need(r !== 'parent' && own(op.s)); need(op.ts >= CLS_OPEN, 'עוד לא נפתח'); const s = S(op.s), I = s.iron || (s.iron = { days: {}, wks: {}, goal: null });
+        const d = isT && op.d ? String(op.d).slice(0, 10) : T.date; need(/^\d{4}-\d\d-\d\d$/.test(d)); need(!I.days[d], 'כבר סימנת אימון היום');
+        const set = op.set === '1296' ? '1296' : '963'; const ex = {}; const E = op.ex || {};
+        ['mtx', 'sq'].forEach(k => { const v = Math.round(+E[k] || 0); if (v > 0 && v <= 200) ex[k] = v; }); const ot = String(E.ot || '').trim().slice(0, 40); if (ot) ex.ot = ot;
+        I.days[d] = { set, ex, ts: op.ts }; add(s, 2, `אימון נערי הברזל (${set === '963' ? '9·6·3' : '12·9·6'})`, 'נערי הברזל');
+        const wk = il(Date.parse(d + 'T12:00:00Z')).wk, all = [0, 1, 2, 3, 4, 5, 6].every(k => { const x = new Date(wk + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + k); return I.days[x.toISOString().slice(0, 10)]; });
+        if (all && !I.wks[wk]) { I.wks[wk] = 1; add(s, IRON_WEEK, 'שבוע של ברזל! 7 אימונים ברצף', 'נערי הברזל'); hist(s, { p: '⚙️', t: 'השבוע שלך הפך לברזל', who: 'נערי הברזל' }); }
+        break; }
+      case 'ironDel': { need(isT); const s = S(op.s), I = s.iron; const d = String(op.d || ''); need(I && I.days[d], 'אין אימון ביום הזה'); delete I.days[d];
+        const wk = il(Date.parse(d + 'T12:00:00Z')).wk; add(s, -2, 'ביטול אימון נערי הברזל', TEACHER);
+        if (I.wks[wk]) { delete I.wks[wk]; add(s, -IRON_WEEK, 'ביטול בונוס שבוע של ברזל', TEACHER); } break; }
+      case 'ironGoal': { need(r !== 'parent' && own(op.s)); const s = S(op.s), I = s.iron || (s.iron = { days: {}, wks: {}, goal: null });
+        const n = Math.round(+op.n), m = Math.round(+op.mtx || 0); need(n >= 1 && n <= 7, 'בין 1 ל-7 אימונים'); need(m >= 0 && m <= 500); I.goal = { n, mtx: m }; break; }
+      case 'redeem': { need(r !== 'parent' && own(op.s)); const s = S(op.s), p = C.prizes.find(x => x.id === op.pz); need(p, 'הפרס לא קיים'); need(!p.cls, 'זה פרס כיתתי, הוא נפתח כשהכיתה מגיעה לפסגה'); need(p.stock == null || p.stock > 0, 'הפרס אזל'); need(s.wallet >= p.cost, 'אין מספיק נקודות');
         s.wallet -= p.cost; if (p.stock != null) p.stock--; hist(s, { p: '🎁', t: 'בחרת פרס: ' + p.name, who: 'בנק הפרסים', w: -p.cost, pz: p.id }); feed({ s: s.name, p: '🎁', t: 'ביקש פרס: ' + p.name, who: 'בנק הפרסים' }); break; }
       case 'cfgPrizes': { need(isT); need(Array.isArray(op.list) && op.list.length <= 40); const seen = new Set();
         C.prizes = op.list.map((x, k) => { const c = Math.round(+x.cost), st0 = x.stock === '' || x.stock == null ? null : Math.round(+x.stock); need(String(x.name || '').trim(), 'לכל פרס צריך שם'); need(c > 0 && c <= 5000, 'מחיר לא תקין');
           need(st0 == null || (st0 >= 0 && st0 <= 999), 'מלאי לא תקין'); let id = String(x.id || '').slice(0, 20) || hid('p' + k); if (seen.has(id)) id = hid('p' + k); seen.add(id);
           const img = /^v\/[a-z0-9-]+\.webp$/.test(String(x.img || '')) ? x.img : undefined;
-          return { id, e: String(x.e || '🎁').slice(0, 8), name: String(x.name).trim().slice(0, 60), cost: c, stock: st0, img }; }); break; }
+          const ic = /^[a-z0-9]{1,12}$/.test(String(x.ic || '')) ? x.ic : undefined; const sub = String(x.sub || '').trim().slice(0, 60) || undefined;
+          return { id, e: String(x.e || '🎁').slice(0, 8), name: String(x.name).trim().slice(0, 60), cost: c, stock: st0, img, ic, sub, cls: x.cls ? 1 : undefined }; }); break; }
       case 'cfgDeeds': { need(isT); const cats = op.cats; need(cats && typeof cats === 'object'); const out = {}; const ks = Object.keys(cats).slice(0, 15);
         ks.forEach(k => { const name = String(k).trim().slice(0, 40); need(name, 'לכל קטגוריה צריך שם'); need(Array.isArray(cats[k]));
           out[name] = cats[k].slice(0, 30).map(d => { const pp = Math.round(+d[2]); need(String(d[1] || '').trim(), 'לכל פעולה צריך שם'); need(pp > 0 && pp <= 50, 'ניקוד בין 1 ל-50'); return [String(d[0] || '⭐').slice(0, 8), String(d[1]).trim().slice(0, 140), pp]; }); });
@@ -274,7 +299,7 @@
         const u = Math.round(+op.until), p = Math.round(+op.pts); need(u >= 400 && u <= 660, 'שעה לא תקינה'); need(p > 0 && p <= 50, 'ניקוד לא תקין'); s.deal = { until: u, pts: p }; break; }
       case 'adj': { need(isT); const s = S(op.s), p = Math.round(+op.p); need(p && Math.abs(p) <= 1000, 'מספר לא תקין');
         const t = String(op.tx || '').trim().slice(0, 140) || (p > 0 ? 'תוספת נקודות' : 'הורדת נקודות');
-        need(s.wallet + p >= 0 || p > 0, 'אין לו מספיק נקודות לשימוש להוריד'); s.points = Math.max(0, s.points + p); s.wallet = Math.max(0, s.wallet + p); const g = op.ts >= CLS_LOCK ? 0 : p; s.goalPts = Math.max(0, s.goalPts + g);
+        need(s.wallet + p >= 0 || p > 0, 'אין לו מספיק נקודות לשימוש להוריד'); s.points = Math.max(0, s.points + p); s.wallet = Math.max(0, s.wallet + p); const g = lockedG(op.ts) ? 0 : p; s.goalPts = Math.max(0, s.goalPts + g);
         s.wk[T.wk] = (s.wk[T.wk] || 0) + p; hist(s, { p, t, who: TEACHER, w: p, l: p, g }); break; }
       case 'undo': { need(isT); const s = S(op.s), h = s.hist.find(x => x.id === op.h); need(h, 'הפעולה לא נמצאה'); const sg = h.u ? 1 : -1; // undo, or bring back
         const w = h.w != null ? h.w : (typeof h.p === 'number' ? h.p : 0), l = h.l != null ? h.l : (typeof h.p === 'number' ? h.p : 0), g = h.g != null ? h.g : l;
@@ -321,6 +346,6 @@
     return { date, idx: h % st.students.length, status: 'pending' };
   }
 
-  const KR = { zrOn, zrDate, wkDays, tparts, homeLimit, dist, newStudent, defCfg, CATS, HOME, PRIZES, FLAVORS, VALUES, WHY, SUBJ, TREATS, TEACHER, il, init, syncRoster, apply, replay, fullHist, check, agentFor, Bad };
+  const KR = { CLS_OPEN, IRON_WEEK, zrOn, zrDate, wkDays, tparts, homeLimit, dist, newStudent, defCfg, CATS, HOME, PRIZES, FLAVORS, VALUES, WHY, SUBJ, TREATS, TEACHER, il, init, syncRoster, apply, replay, fullHist, check, agentFor, Bad };
   G.KR = KR;
 })(typeof window !== 'undefined' ? window : globalThis);

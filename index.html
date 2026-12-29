@@ -658,6 +658,7 @@ body[data-role=teacher] .dhandle{display:block}
 #qz .bar{position:fixed;bottom:0;left:0;right:0;padding:24px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#2a1a0a 35%);max-width:560px;margin:0 auto}
 #qz .score{font:900 64px Gush;color:#f4cf6b;text-align:center;margin:10px 0 0}
 </style>
+<link rel="stylesheet" href="ui2.css">
 </head>
 <body>
 <div class="sky"></div><canvas id="cf"></canvas>
@@ -987,6 +988,9 @@ function demoSeed(){const st=KR.init(STUDENTS.map((n,i)=>({id:'d'+i,name:n,first
     let se=i*13+5;const q=()=>(se=(se*9301+49297)%233280)/233280;const base=438+q()*22,trend=(q()-.6)*0.35;
     const d=new Date();d.setDate(d.getDate()-1);let n=0;while(n<24){if(d.getDay()!==6){s.arr.unshift({d:dkey(d),t:Math.round(base+(24-n)*trend+(q()-.5)*14)});n++}d.setDate(d.getDate()-1)}});
   st.students[0].values={'חברות':2,'למידה':1};
+  {const wk=KR.il(Date.now()).wk,dw=KR.il(Date.now()).dow;st.students.forEach((s,i)=>{if([3,8,12,17,21,24,27].includes(i))delete s.wk[wk];const I=s.iron={days:{},wks:{},goal:i===0?{n:5,mtx:20}:null};
+    for(let k=0;k<dw;k++){if(i===0&&k===2)continue;if(i%3===1&&k%2)continue;const x=new Date(wk+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+k);I.days[x.toISOString().slice(0,10)]={set:'963',ex:{mtx:k%2?5:4},ts:0}}})}
+  st.cls.bonus=(st.cls.bonus||0)+1150;
   st.cls.revealed=['משה','דניאל','יהודה'];
   st.cls.feed=[{id:'f1',s:'אברהם',p:3,t:'שטף כלים',who:'ההורים'},{id:'f2',s:'שמואל',p:3,t:'הכין ארוחת ערב לכל המשפחה',who:'ההורים'},{id:'f3',s:'בנימין',p:3,t:'שמר על האחים',who:'ההורים'}];
   st.cls.agent={date:TODAY,idx:(new Date().getDate()*7)%st.students.length,status:'pending'};
@@ -1494,7 +1498,7 @@ $('admBody').addEventListener('click',e=>{if(['fix','cls','loc','zr','lv','ann']
   if(admTab==='prizes')draft.prizes.splice(i,1);else if(admTab==='home')draft.home.splice(i,1);else draft.cats[catAt(+row.dataset.c)].splice(i,1);admMark();admRender()});
 $('admSave').onclick=()=>{if(['loc','fix','cls','lv','ann'].includes(admTab)){toast('כאן כל כפתור שומר מיד');return}if(!dirty){toast('אין שינויים');return}let op;
   if(admTab==='zr'){const list=Object.entries(draft.zr||{}).map(([i,n])=>({s:+i,n:+n})).filter(x=>x.n);if(!list.length){toast('לא נכתב אף מספר');return}op={t:'zrAdd',list}}
-  else if(admTab==='prizes')op={t:'cfgPrizes',list:draft.prizes.map(p=>({id:p.id,e:p.e,name:p.name,cost:+p.cost,stock:p.stock===''||p.stock==null?null:+p.stock,img:p.img}))};
+  else if(admTab==='prizes')op={t:'cfgPrizes',list:draft.prizes.map(p=>({id:p.id,e:p.e,name:p.name,cost:+p.cost,stock:p.stock===''||p.stock==null?null:+p.stock,img:p.img,ic:p.ic,sub:p.sub,cls:p.cls}))};
   else if(admTab==='home')op={t:'cfgHome',list:draft.home.map(d=>[d[0],d[1],+d[2]])};
   else{const c={};Object.keys(draft.cats).forEach(k=>c[k]=draft.cats[k].map(d=>[d[0],d[1],+d[2]]));op={t:'cfgDeeds',cats:c}}
   dirty=0;if(act(op)){$('admNote').textContent='';toast(admTab==='zr'?'✓ הזריזין נוספו':'✓ נשמר. התלמידים וההורים יראו את השינוי');renderCats();admRender()}else{dirty=1}};
@@ -1810,5 +1814,6 @@ if(GUEST)setTimeout(()=>{document.querySelector('.nav [data-r=student]').click()
   <div id="elBody"></div></div><div class="elbar" id="elBar"></div></div>
 <div id="qz"><div class="rin"><div style="display:flex;align-items:center;gap:10px"><button class="x" onclick="qzClose()">✕</button><b style="font:700 16px Gush;flex:1">כנפי רוח · מבדק הצלחה</b></div>
   <div id="qzBody"></div></div><div class="bar" id="qzBar"></div></div>
+<script src="ui2.js"></script>
 </body>
 </html>
