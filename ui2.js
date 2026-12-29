@@ -10,13 +10,13 @@ const ghost=w=>DROPS.ghost.replace('<svg ',`<svg width="${w}" height="${w}" `);
 const tile=(k,cls='')=>`<span class="ui2t ${cls}"><svg viewBox="0 0 64 64"><g fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">${ICO[k]||''}</g></svg></span>`;
 const TABS=[['home','בית','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],['zr','זריזין','<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>'],['iron','נערי הברזל','<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>'],['prz','פרסים','<rect x="3.5" y="8.5" width="17" height="12" rx="2"/><path d="M3.5 12.5h17M12 8.5v12M12 8.5c-1.5-3.5-6-4-6-1.2 0 1.6 3 1.2 6 1.2zM12 8.5c1.5-3.5 6-4 6-1.2 0 1.6-3 1.2-6 1.2z"/>'],['me','הכוח שלי','<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6"/>']];
 let TAB='home';try{TAB=sessionStorage.getItem('kr_tab')||'home'}catch(e){}
-const MAP=[['.hero','home'],['#msgCard','home'],['#ui2Light','home'],['#ui2Wait','home'],['#ui2Climb','home'],['.bqz','home'],['.bel','home'],['.bx','home'],['.ba','home'],
+const MAP=[['.hero','home'],['#msgCard','home'],['#ui2Wait','home'],['#ui2Climb','home'],['.bqz','home'],['.bel','home'],['.bx','home'],['.ba','home'],
  ['.b1','zr'],['.bs','zr'],['#ironCard','iron'],['#ironDash','iron'],['.b5','prz'],['.bg','me'],['.b6','me'],['.bgrp','me'],['.b3','me'],['.bw','me'],['.b4','me'],['.brpt','me']];
 const DAYS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','מוצ״ש'],STG=['נוזל','נוזל','מתגבש','מתגבש','מתקשה','מתקשה','מתקשה','ברזל'];
 const CLIMB=2500;
 function wkDates(){const wk=KR.il(Date.now()).wk;return [0,1,2,3,4,5,6].map(k=>{const x=new Date(wk+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+k);return x.toISOString().slice(0,10)})}
 function setup(){if($('ui2Bar'))return;const V=$('v-student');
-  V.insertAdjacentHTML('afterbegin',`<div class="card ui2light" id="ui2Light"></div><div class="card ui2wait" id="ui2Wait"></div><div class="card ui2climb" id="ui2Climb"></div><div class="card ui2ir1" id="ironCard"></div><div class="card ui2ir2" id="ironDash"></div>`);
+  V.insertAdjacentHTML('afterbegin',`<div class="card ui2wait" id="ui2Wait"></div><div class="card ui2climb" id="ui2Climb"></div><div class="card ui2ir1" id="ironCard"></div><div class="card ui2ir2" id="ironDash"></div>`);
   document.body.insertAdjacentHTML('beforeend',`<nav class="ui2bar" id="ui2Bar">${TABS.map(t=>`<button data-t="${t[0]}"><svg viewBox="0 0 24 24">${t[2]}</svg>${t[1]}</button>`).join('')}</nav>`);
   $('ui2Bar').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
   const T=$('v-teacher');(T.querySelector('.lead')||T.firstElementChild).insertAdjacentHTML('afterend','<div class="card ui2tw" id="ui2TWait"></div>');
@@ -40,17 +40,6 @@ function wait(){const s=me(),el=$('ui2Wait');if(!el||!s)return;const a=todayArr(
   (typeof qzList==='function'?qzList():[]).filter(z=>z.open&&!z.mine&&!(typeof qzLate==='function'&&qzLate(z))).forEach(z=>R.push(['מבדק',esc(z.title),'מבדק הצלחה','<span class="pl">למבדק</span>',`qzOpen('${z.id}')`]));
   (typeof testOpenNow==='function'?testOpenNow():[]).filter(t=>!(s.goals||[]).some(g=>g.test===t.id)).forEach(t=>R.push(['מבדק',`יעד למבחן ב${esc(t.sub)}`,'מציבים יעד ומקבלים בונוס','<span class="pl">להציב</span>',"ui2Go('me')"]));
   el.innerHTML=`<div class="ui2h"><b>מה מחכה לך היום</b><small>${['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','מוצאי שבת'][T.dow]}</small></div>`+R.map(r=>`<div class="ui2it" onclick="${r[4]}">${tile(r[0])}<div class="tx"><b>${r[1]}</b><small>${r[2]}</small></div>${r[3]}</div>`).join('')}
-// ---------- my light: me -> family -> class -> yeshiva -> all of Israel ----------
-function light(){const el=$('ui2Light'),s=me();if(!el||!s)return;const zr=(s.crunches||[]).length*15+(s.zr||0);
-  const R=[['המשפחה',s.homeCount||0,'מעשים טובים בבית',12],['הכיתה',Math.round((s.goalPts||0)+(s.donated||0)),'נקודות שהבאת לכיתה',150],['הישיבה',zr,'בקרים של זריזין',20],['עם ישראל',null,'כל אור קטן מוסיף לאור הגדול',1]];
-  const k=uq('x');const rings=R.map(([n,v,,full],i)=>{const r=[118,170,222,274][i],f=v==null?Math.min(1,(s.points||0)/300):Math.min(1,v/full),o=(.18+.62*f)*(1-i*.08);
-    return `<circle cx="300" cy="300" r="${r}" fill="none" stroke="rgba(255,236,170,${o.toFixed(2)})" stroke-width="${44-i*4}"/><text x="300" y="${300-r+9}" text-anchor="middle" font-weight="900" font-size="${23-i}" fill="${f>.45?'#5a3a06':'#fff3c4'}">${n}</text>`}).join('');
-  el.innerHTML=`<div class="ui2h"><b>האור שלי</b><small>מתמלא ומשפיע</small></div>
-  <svg viewBox="0 0 600 600" font-family="Gush,sans-serif"><defs><radialGradient id="${k}c"><stop offset="0" stop-color="#fffbe6"/><stop offset=".5" stop-color="#fde29a"/><stop offset="1" stop-color="#e2ac45"/></radialGradient><radialGradient id="${k}g"><stop offset="0" stop-color="#fff3c4" stop-opacity=".75"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
-  <circle cx="300" cy="300" r="${150+Math.min(1,(s.points||0)/400)*140}" fill="url(#${k}g)"/>${rings}<circle cx="300" cy="300" r="74" fill="url(#${k}c)"/>
-  <text x="300" y="292" text-anchor="middle" font-weight="900" font-size="22" fill="#5a3a06">האור שלי</text><text x="300" y="326" text-anchor="middle" font-weight="900" font-size="30" fill="#5a3a06">${Math.round(s.points||0)}</text></svg>
-  <div class="lg">${R.map(([n,v,t])=>`<div><b>${v==null?'✦':v}</b><span>${n}</span><small>${t}</small></div>`).join('')}</div>
-  <p class="lq">האור שלך מתמלא ממה שאתה עושה, ומשם הוא מגיע למשפחה, לכיתה, לישיבה ולכל עם ישראל.</p>`}
 // ---------- class climb ----------
 const PP=[[70,372],[250,330],[110,282],[275,236],[150,190],[250,148],[195,78]];
 function along(f){const L=[];let T=0;for(let i=0;i<PP.length-1;i++){const l=Math.hypot(PP[i+1][0]-PP[i][0],PP[i+1][1]-PP[i][1]);L.push(l);T+=l}let d=f*T;for(let i=0;i<L.length;i++){if(d<=L[i]){const t=d/L[i];return [PP[i][0]+(PP[i+1][0]-PP[i][0])*t,PP[i][1]+(PP[i+1][1]-PP[i][1])*t,i]}d-=L[i]}return [...PP[PP.length-1],PP.length-2]}
@@ -130,7 +119,7 @@ function ironT(){const el=$('ironT');if(!el||ROLE!=='teacher')return;const s=me(
   <div class="irT">${D.map((d,i)=>`<button class="${I.days[d]?'on':''}" ${d>TODAY?'disabled':''} onclick="ui2IrT('${d}')">${I.days[d]?'✓':''}<small>${DAYS[i]}</small></button>`).join('')}</div>${I.goal?`<div class="sub" style="margin:8px 0 0">היעד שלו: ${I.goal.n} אימונים${I.goal.mtx?` · ${I.goal.mtx} מתחים`:''}</div>`:''}`}
 window.ui2IrT=d=>{const s=me(),on=s.iron&&s.iron.days[d];if(on){if(confirm('לבטל את האימון הזה? יורדות 2 נקודות'))act({t:'ironDel',s:state.cur,d})&&toast('האימון בוטל')}else if(confirm('לסמן לו אימון ביום הזה? +2 נקודות'))act({t:'iron',s:state.cur,d,set:'963',ex:{}})&&toast('💪 סומן אימון')};
 // ---------- hook ----------
-function all(){setup();try{light();wait();climb();iron();prizes();tWait();ironT()}catch(e){console.error(e)}vis()}
+function all(){setup();try{wait();climb();iron();prizes();tWait();ironT()}catch(e){console.error(e)}vis()}
 const _r=render;window.render=render=function(){_r.apply(this,arguments);all()};
 if(document.readyState!=='loading')setTimeout(all,0);else addEventListener('DOMContentLoaded',all);
 })();
