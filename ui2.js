@@ -7,7 +7,7 @@ let did=0;
 const uq=h=>{const n='g'+(did++);return h.replace(/gg2/g,n)};
 const drop=(k,w)=>DROPS.st[k].replace(/IDX/g,'dr'+(did++)).replace('<svg ',`<svg width="${w}" height="${w}" `);
 const ghost=w=>DROPS.ghost.replace('<svg ',`<svg width="${w}" height="${w}" `);
-const tile=(k,cls='')=>`<span class="ui2t ${cls}"><svg viewBox="0 0 64 64"><g fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">${ICO[k]||''}</g></svg></span>`;
+const tile=(k,cls='')=>`<span class="ui2t ${cls}"><svg viewBox="0 0 64 64">${uq(G+`<g fill="none" stroke="url(#gg2)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]||''}</g>`)}</svg></span>`;
 const TABS=[['home','בית','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],['zr','זריזין','<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>'],['iron','נערי הברזל','<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>'],['prz','פרסים','<rect x="3.5" y="8.5" width="17" height="12" rx="2"/><path d="M3.5 12.5h17M12 8.5v12M12 8.5c-1.5-3.5-6-4-6-1.2 0 1.6 3 1.2 6 1.2zM12 8.5c1.5-3.5 6-4 6-1.2 0 1.6-3 1.2-6 1.2z"/>'],['me','הכוח שלי','<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6"/>']];
 let TAB='home';try{TAB=sessionStorage.getItem('kr_tab')||'home'}catch(e){}
 const MAP=[['.hero','home'],['#msgCard','home'],['#ui2Wait','home'],['#ui2Climb','home'],['.bqz','home'],['.bel','home'],['.bx','home'],['.ba','home'],
@@ -171,10 +171,10 @@ window.ui2Jump=q=>{const e=document.querySelector('#v-teacher '+q);if(!e)return;
 // quizzes: a tile per quiz, tap to see its grades, back to all
 let QZV=null;
 function qzTiles(){const tb=$('qzTBody');if(!tb||ROLE!=='teacher')return;const L=qzList();if(!L.length)return;
-  if(QZV&&L.find(z=>z.id===QZV)){const sel=tb.querySelector('.qzsel');if(sel)sel.outerHTML=`<button class="tback qzb" onclick="ui2QzBack()"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>כל המבדקים</button><h3 class="qzt">${esc(L.find(z=>z.id===QZV).title)}</h3>`;return}
+  if(QZV&&L.find(z=>z.id===QZV)){tb.querySelectorAll('.qzrow').forEach(r=>{const nm=r.querySelector('span');const i=state.students.findIndex(x=>x.name===(nm&&nm.textContent));if(i<0)return;r.classList.add('ed');r.onclick=()=>{const z=L.find(z=>z.id===QZV),cur=((z.res||{})[i]||{}).sc;const v=prompt('ציון ל'+state.students[i].name+' במבדק הזה (ריק = למחוק ציון שהוזן ידנית)',cur!=null?cur:'');if(v===null)return;if(act({t:'quizGrade',id:QZV,s:i,sc:v.trim()}))toast('הציון נשמר')}});const hint=document.createElement('div');hint.className='sub';hint.style.margin='4px 0 8px';hint.textContent='לוחצים על תלמיד כדי להזין או לשנות ציון';const first=tb.querySelector('.qzrow');first&&first.before(hint);const sel=tb.querySelector('.qzsel');if(sel)sel.outerHTML=`<button class="tback qzb" onclick="ui2QzBack()"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>כל המבדקים</button><h3 class="qzt">${esc(L.find(z=>z.id===QZV).title)}</h3>`;return}
   QZV=null;const n=state.students.length;
   tb.innerHTML='<div class="qzg">'+L.map(z=>{const R=Object.values(z.res||{}).filter(r=>r.sc!=null),avg=R.length?Math.round(R.reduce((a,r)=>a+r.sc,0)/R.length):null;const st=z.open?(qzLate(z)?'הזמן נגמר':'פתוח'):'סגור';
-    return `<button onclick="ui2QzOpen('${z.id}')"><span class="st ${z.open&&!qzLate(z)?'on':''}">${st}</span><b>${esc(z.title)}</b><span class="nm"><i>${R.length}/${n}</i> ענו${avg!=null?` · ממוצע <i>${avg}</i>`:''}</span></button>`}).join('')+'</div>'}
+    return `<button onclick="ui2QzOpen('${z.id}')"><div class="tx"><b>${esc(z.title)}</b><span class="nm"><i>${R.length}/${n}</i> ענו${avg!=null?` · ממוצע <i>${avg}</i>`:''}</span></div><span class="st ${z.open&&!qzLate(z)?'on':''}">${st}</span><svg class="go" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>`}).join('')+'</div>'}
 window.ui2QzOpen=id=>{QZV=id;qzSel=id;renderQz();qzTiles()};window.ui2QzBack=()=>{QZV=null;renderQz();qzTiles()};
 // ---------- hook ----------
 function all(){setup();try{roleBtn();qzTiles();wait();climb();iron();prizes();tWait();ironT();tGrid()}catch(e){console.error(e)}vis()}

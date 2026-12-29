@@ -223,6 +223,10 @@
       case 'quizOpen': { need(isT); const z = (st.cls.quizzes || []).find(x => x.id === op.id); need(z); z.open = op.open ? 1 : 0; break; }
       case 'quizUntil': { need(isT); const z = (st.cls.quizzes || []).find(x => x.id === op.id); need(z); z.until = op.until ? +op.until : 0; break; }
       case 'quizDel': { need(isT); st.cls.quizzes = (st.cls.quizzes || []).filter(x => x.id !== op.id); break; }
+      case 'quizGrade': { need(isT); const z = (st.cls.quizzes || []).find(x => x.id === op.id); need(z, 'המבדק לא נמצא'); S(op.s); z.res = z.res || {};
+        if (op.sc === '' || op.sc == null) { if (z.res[op.s] && z.res[op.s].m) delete z.res[op.s]; break; }
+        const v = Math.round(+op.sc); need(v >= 0 && v <= 100, 'ציון בין 0 ל-100'); const old = z.res[op.s] || {};
+        z.res[op.s] = { ans: old.ans || z.qs.map(() => -1), ok: old.ok != null ? old.ok : null, sc: v, ts: op.ts, m: 1 }; break; }
       case 'quizAns': { need(r === 'student'); const z = (st.cls.quizzes || []).find(x => x.id === op.id); need(z, 'הבוחן לא נמצא'); need(z.open, 'הבוחן סגור'); need(!z.until || op.ts <= z.until, 'הזמן לענות על המבדק נגמר');
         z.res = z.res || {}; need(!z.res[op.a] && !z.mine, 'כבר ענית על הבוחן הזה'); const ans = (op.ans || []).map(Number); need(ans.length === z.qs.length, 'צריך לענות על כל השאלות');
         const known = z.qs.every(x => x.a != null); const ok = known ? ans.filter((v, i) => v === z.qs[i].a).length : null;
