@@ -109,7 +109,7 @@ function tWait(){const el=$('ui2TWait');if(!el||ROLE!=='teacher')return;const S=
   const iro=S.filter(x=>x.iron&&x.iron.days[TODAY]).length;
   const qz=(state.cls.quizzes||[]).filter(z=>z.open).reduce((a,z)=>a+Object.keys(z.res||{}).length,0);
   const red=(state.cls.feed||[]).filter(f=>f.who==='בנק הפרסים'&&f.ts>Date.now()-3*864e5).length;
-  const R=[['זריזין',`זריזין לאישור`,zr,'.b2'],['מבדק','יעדים במבחנים לאישור',goals,'#tGoals'],['חברות','חבורות לימוד לאישור',reqs,'#grpReqs'],['פרסים','פרסים שהתבקשו (3 ימים)',red,null],['מבדק','תשובות במבדקים פתוחים',qz,'#qzCardT'],['נערי הברזל','התאמנו היום בנערי הברזל',iro,'#ironT']];
+  const R=[['זריזין',`זריזין לאישור`,zr,'.b2'],['מבדק','יעדים במבחנים לאישור',goals,'#tGoals'],['חברות','חבורות לימוד לאישור',reqs,'#grpReqs'],['פרסים','פרסים שהתבקשו (3 ימים)',red,null],['מבדק','תשובות במבדקים פתוחים',qz,'#qzCardT']];
   el.innerHTML=`<div class="ui2h"><b>מחכה לך</b><small>לוחצים ועוברים ישר למקום</small></div>`+R.map(r=>`<div class="ui2it ${r[2]&&r[0]!=='נערי הברזל'&&r[1].includes('לאישור')?'hot':''}" ${r[3]?`onclick="ui2Jump('${r[3]}')"`:''}>${tile(r[0])}<div class="tx"><b>${r[1]}</b></div><span class="pl ${r[2]?'':'ok'}">${r[2]}</span></div>`).join('');
   const pend=zr+goals+reqs;if(pend&&!tWait.pop){tWait.pop=1;setTimeout(()=>whenFree(()=>{$('ovMedal').innerHTML=tile('מבדק','big');$('ovTitle').textContent='מחכים לאישור שלך';$('ovText').innerHTML=[zr&&`${zr} זריזין`,goals&&`${goals} יעדים במבחנים`,reqs&&`${reqs} חבורות לימוד`].filter(Boolean).join(' · ');$('ovBtn').textContent='לאשר';$('ovBtn').onclick=()=>setTimeout(()=>ui2Jump(zr?'.b2':goals?'#tGoals':'#grpReqs'),300);$('overlay').classList.add('show')}),2500)}}
 window.ui2Jump=q=>{const e=document.querySelector('#v-teacher '+q);if(!e)return;const c=e.closest('.card')||e;scrollTo({top:c.getBoundingClientRect().top+scrollY-70,behavior:'smooth'});c.classList.add('ui2flash');setTimeout(()=>c.classList.remove('ui2flash'),1600)};
@@ -167,7 +167,7 @@ function tGrid(){const T=$('v-teacher');if(!T||ROLE!=='teacher')return;let g=$('
   C.forEach(c=>c.classList.toggle('ui2hid',tKey(c)!==TCAT));const j=$('tJump');if(j)j.style.display='none'}
 function tOpen(k){TCAT=k;try{sessionStorage.setItem('kr_tcat',k)}catch(e){}tGrid();scrollTo({top:0})}
 window.ui2TBack=()=>{TCAT=null;try{sessionStorage.removeItem('kr_tcat')}catch(e){}QZV=null;tGrid();scrollTo({top:0})};
-window.ui2Jump=q=>{const e=document.querySelector('#v-teacher '+q);if(!e)return;const c=e.closest('.card')||e;tOpen(tKey(c));c.classList.add('ui2flash');setTimeout(()=>c.classList.remove('ui2flash'),1600)};
+window.ui2Jump=q=>{const e=document.querySelector('#v-teacher '+q);if(!e)return;const c=e.closest('.card')||e;if(TCAT===tKey(c)){ui2TBack();return}tOpen(tKey(c));c.classList.add('ui2flash');setTimeout(()=>c.classList.remove('ui2flash'),1600)};
 // quizzes: a tile per quiz, tap to see its grades, back to all
 let QZV=null;
 function qzTiles(){const tb=$('qzTBody');if(!tb||ROLE!=='teacher')return;const L=qzList();if(!L.length)return;
