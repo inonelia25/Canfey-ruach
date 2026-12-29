@@ -118,8 +118,41 @@ function ironT(){const el=$('ironT');if(!el||ROLE!=='teacher')return;const s=me(
   <div class="sub" style="margin:0 0 6px;font-weight:700">השבוע של <span class="sname">${esc(s.name)}</span> · לוחצים כדי להוסיף או לבטל אימון</div>
   <div class="irT">${D.map((d,i)=>`<button class="${I.days[d]?'on':''}" ${d>TODAY?'disabled':''} onclick="ui2IrT('${d}')">${I.days[d]?'✓':''}<small>${DAYS[i]}</small></button>`).join('')}</div>${I.goal?`<div class="sub" style="margin:8px 0 0">היעד שלו: ${I.goal.n} אימונים${I.goal.mtx?` · ${I.goal.mtx} מתחים`:''}</div>`:''}`}
 window.ui2IrT=d=>{const s=me(),on=s.iron&&s.iron.days[d];if(on){if(confirm('לבטל את האימון הזה? יורדות 2 נקודות'))act({t:'ironDel',s:state.cur,d})&&toast('האימון בוטל')}else if(confirm('לסמן לו אימון ביום הזה? +2 נקודות'))act({t:'iron',s:state.cur,d,set:'963',ex:{}})&&toast('💪 סומן אימון')};
+
+// ---------- one window on entry: "what's new since you were here" ----------
+function newItems(){const s=state.students[ME];if(!s)return null;const K='kr_seen_'+ROLE+ME;let seen=0;try{seen=+localStorage.getItem(K)||0}catch(e){}
+  const R=[];const SELF=['נערי הברזל','בנק הפרסים','בוחן ארמית','תרומה'];
+  if(seen){s.hist.filter(h=>h.ts>seen&&!h.u&&!SELF.includes(h.who)).slice(0,8).forEach(h=>{const num=typeof h.p==='number';
+    const ic=h.z||/זריז/.test(h.t)?'זריזין':h.who==='ההורים'?'חסד בבית':/חבר/.test(h.who||'')?'חברות':/קראנץ/.test(h.t)?'זריזין':'מדליה';
+    R.push({ic,t:(num&&h.p>0?`\u2066+${h.p}\u2069 · `:'')+h.t,s:h.who||'',fn:null})})}
+  (state.cls.ann||[]).filter(a=>a.until>Date.now()).forEach(a=>{let sa=[];try{sa=JSON.parse(localStorage.getItem('kr_ann')||'[]')}catch(e){}if(!sa.includes(a.id))R.push({ic:'חברות',t:a.tx,s:'אפשר לשלוח ברכה',fn:'ann'})});
+  (typeof qzList==='function'?qzList():[]).filter(z=>z.open&&!z.mine&&!qzLate(z)).forEach(z=>R.push({ic:'מבדק',t:z.title,s:'מבדק הצלחה'+(z.until?' · '+qzUntilTxt(z):''),fn:'qz:'+z.id}));
+  const a=state.cls.agent;if(a&&a.status==='pending'){let d='';try{d=localStorage.getItem('kr_agm')}catch(e){}if(d!==TODAY)R.push({ic:'הסוכן X',t:'הסוכן X של היום כבר נבחר',s:'אולי זה אתה? תגיע בזריזות לתפילה',fn:'ag'})}
+  return R.filter(r=>r.fn).concat(R.filter(r=>!r.fn))}
+function newSheet(R,done){let P=$('ui2New');if(!P){document.body.insertAdjacentHTML('beforeend','<div id="ui2New"><div class="sh"></div></div>');P=$('ui2New')}
+  const n=R.length,more=n>5?n-5:0;
+  P.querySelector('.sh').innerHTML=`<h3>מה חדש מאז שהיית כאן</h3><small>${n===1?'דבר אחד מחכה לך':n+' דברים מחכים לך'}</small>`+R.slice(0,5).map((r,i)=>`<div class="ui2it" data-i="${i}">${tile(r.ic)}<div class="tx"><b>${esc(r.t)}</b>${r.s?`<small>${esc(r.s)}</small>`:''}</div></div>`).join('')+(more?`<div class="more">ועוד ${more}</div>`:'')+'<button class="btn ui2gold">יאללה!</button>';
+  const close=fn=>{P.classList.remove('on');setTimeout(()=>{done();fn&&setTimeout(fn,500)},250)};
+  P.querySelector('.ui2gold').onclick=()=>close();P.onclick=e=>{if(e.target===P)close()};
+  P.querySelectorAll('.ui2it').forEach(el=>el.onclick=()=>{const r=R[+el.dataset.i];const f=r.fn;
+    close(f==='ann'?null:f&&f.startsWith('qz:')?()=>qzOpen(f.slice(3)):f==='ag'?()=>{go('home');const c=document.querySelector('#v-student>.bx');c&&scrollTo({top:c.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}:null)});
+  requestAnimationFrame(()=>P.classList.add('on'))}
+const _as=window.afterSync;
+if(_as){window.afterSync=afterSync=function(own){if(ROLE!=='student'||own||afterSync._done)return _as.apply(this,arguments);afterSync._done=1;
+  const R=newItems();if(!R||!R.length)return _as(own);
+  // the quiz / agent windows are now rows in the one window, so they do not pop again
+  R.forEach(r=>{if(r.fn&&r.fn.startsWith('qz:'))try{localStorage.setItem('kr_qz_'+r.fn.slice(3),1)}catch(e){}if(r.fn==='ag')try{localStorage.setItem('kr_agm',TODAY)}catch(e){}});
+  setTimeout(()=>newSheet(R,()=>_as(own)),900)}}
+
+// ---------- teacher: one button that opens the three views ----------
+function roleBtn(){if(document.body.dataset.role!=='teacher'||$('ui2Role'))return;const nav=document.querySelector('.nav');if(!nav)return;
+  document.body.insertAdjacentHTML('beforeend','<button id="ui2Role" aria-label="החלפת תצוגה"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1-3.6 3.8-5.6 7-5.6s6 2 7 5.6"/><path d="M17.5 4.5l2 2-2 2M6.5 4.5l-2 2 2 2"/></svg><span></span></button>');
+  const b=$('ui2Role'),lab=()=>{const on=nav.querySelector('.on');b.querySelector('span').textContent=on?on.textContent:''};lab();
+  b.onclick=e=>{e.stopPropagation();document.body.classList.toggle('navOpen')};
+  nav.addEventListener('click',()=>setTimeout(()=>{document.body.classList.remove('navOpen');lab();vis()},30));
+  document.addEventListener('click',e=>{if(!e.target.closest('.nav,#ui2Role'))document.body.classList.remove('navOpen')})}
 // ---------- hook ----------
-function all(){setup();try{wait();climb();iron();prizes();tWait();ironT()}catch(e){console.error(e)}vis()}
+function all(){setup();try{roleBtn();wait();climb();iron();prizes();tWait();ironT()}catch(e){console.error(e)}vis()}
 const _r=render;window.render=render=function(){_r.apply(this,arguments);all()};
 if(document.readyState!=='loading')setTimeout(all,0);else addEventListener('DOMContentLoaded',all);
 })();

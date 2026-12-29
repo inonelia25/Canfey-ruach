@@ -9,8 +9,6 @@ body.ui2on .ui2bar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(
 .ui2bar button.on{color:#f5d27a}.ui2bar button.on svg{stroke:#f5d27a}
 body.ui2on .wrap{padding-bottom:110px}
 /* teacher looking at the student screen: role switch goes to the top */
-body.ui2on[data-role=teacher] .nav{bottom:calc(86px + env(safe-area-inset-bottom))!important;top:auto!important;z-index:31;padding:4px!important;background:rgba(0,74,68,.92)!important}
-body.ui2on[data-role=teacher] .nav button{font-size:13px!important;padding:7px 16px!important}
 body.ui2on .demo{display:none!important}
 #v-student>.ui2wait{order:1}#v-student>.ui2climb{order:3}
 .ui2t{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#1d4a63,#0f2c3d)}
@@ -76,3 +74,24 @@ body.ui2on .demo{display:none!important}
 .ui2flash{animation:ui2f 1.5s}@keyframes ui2f{0%,60%{box-shadow:0 0 0 4px #f5d27a}100%{box-shadow:none}}
 .irT{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.irT button{border:0;border-radius:14px;height:54px;background:rgba(0,0,0,.08);font:900 18px Gush;color:#123447;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
 .irT button small{font:700 11px Gush}.irT button.on{background:#123447;color:#fff}.irT button:disabled{opacity:.35}
+
+/* entry window */
+#ui2New{position:fixed;inset:0;z-index:300;background:rgba(9,40,46,.55);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+#ui2New.on{opacity:1;pointer-events:auto}
+#ui2New .sh{width:100%;max-width:520px;margin:0 10px calc(12px + env(safe-area-inset-bottom));background:#fbf7ea;border-radius:30px;padding:22px 18px 18px;color:#0f2c3d;transform:translateY(40px);transition:transform .3s}
+#ui2New.on .sh{transform:none}
+#ui2New h3{font:900 24px Gush;margin:0}#ui2New .sh>small{display:block;font:600 14px Gush;color:#2f6b55;margin:2px 0 10px}
+#ui2New .ui2it{background:#EAEFC8;border-radius:18px;padding:10px 12px;border:0!important;margin-bottom:8px}
+#ui2New .ui2it .tx b{font:800 16px Gush;color:#0f2c3d}#ui2New .ui2it .tx small{color:#2f6b55;opacity:1}
+#ui2New .more{font:700 13px Gush;color:#2f6b55;text-align:center;margin:2px 0 6px}
+#ui2New .ui2gold{width:100%;margin-top:6px;padding:14px;font-size:18px!important;border-radius:99px}
+
+/* teacher view switch: one button, opens the three views */
+body[data-role=teacher] .nav{display:none!important}
+body[data-role=teacher].navOpen .nav{display:flex!important;flex-direction:column;gap:4px;left:14px!important;right:auto!important;margin:0!important;transform:none!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;top:auto!important;border-radius:22px!important;padding:6px!important;background:rgba(0,74,68,.96)!important;z-index:200!important}
+body.ui2on[data-role=teacher].navOpen .nav{bottom:calc(144px + env(safe-area-inset-bottom))!important}
+body[data-role=teacher].navOpen .nav button{padding:10px 22px!important;font-size:15px!important}
+#ui2Role{display:none}
+body[data-role=teacher] #ui2Role{display:flex;position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:199;align-items:center;gap:6px;border:0;border-radius:99px;padding:9px 14px 9px 12px;background:rgba(0,74,68,.96);color:#f5d27a;font:800 14px Gush;cursor:pointer}
+body.ui2on[data-role=teacher] #ui2Role{bottom:calc(86px + env(safe-area-inset-bottom))}
+#ui2Role svg{width:22px;height:22px;stroke:#f5d27a;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
