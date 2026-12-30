@@ -158,16 +158,20 @@ const TIC={b1:'מדליה',bx:'הסוכן X',b2:'זריזין',binit:'חברות
 const TCOL=['#2a9fb0,#1a7584','#1d4a63,#0f2c3d','#3f9a7a,#0D614A','#1a8796,#11606d'];
 function tKey(c){return [...c.classList].find(k=>TIC[k])||c.id}
 function tCards(){return [...document.querySelectorAll('#v-teacher>.card')].filter(c=>!c.classList.contains('ui2tw')&&!c.classList.contains('ui2tgrid'))}
-function tGrid(){const T=$('v-teacher');if(!T||ROLE!=='teacher')return;let g=$('ui2TGrid');if(!g){$('ui2TWait').insertAdjacentHTML('afterend','<div class="card ui2tgrid" id="ui2TGrid"></div>');g=$('ui2TGrid')}
-  const C=tCards();const name=c=>{const h=c.querySelector('.ch');return h?h.textContent.replace(/^[^\u0590-\u05FFA-Za-z]+/,'').replace(/·\s*$/,'').trim():''};
-  if(TCAT&&!C.some(c=>tKey(c)===TCAT))TCAT=null;
-  if(!TCAT){g.innerHTML='<div class="tg">'+C.map((c,i)=>`<button data-k="${tKey(c)}" style="background:linear-gradient(160deg,${TCOL[i%4]})">${tile(TIC[tKey(c)]||'מדליה')}<b>${esc(name(c).split('·')[0].trim())}</b></button>`).join('')+'</div>';
-    g.querySelectorAll('button').forEach(b=>b.onclick=()=>tOpen(b.dataset.k))}
-  else{const c=C.find(c=>tKey(c)===TCAT);g.innerHTML=`<button class="tback" onclick="ui2TBack()"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>כל הקטגוריות</button>`}
-  C.forEach(c=>c.classList.toggle('ui2hid',tKey(c)!==TCAT));const j=$('tJump');if(j)j.style.display='none'}
-function tOpen(k){TCAT=k;try{sessionStorage.setItem('kr_tcat',k)}catch(e){}tGrid();scrollTo({top:0})}
-window.ui2TBack=()=>{TCAT=null;try{sessionStorage.removeItem('kr_tcat')}catch(e){}QZV=null;tGrid();scrollTo({top:0})};
-window.ui2Jump=q=>{const e=document.querySelector('#v-teacher '+q);if(!e)return;const c=e.closest('.card')||e;if(TCAT===tKey(c)){ui2TBack();return}tOpen(tKey(c));c.classList.add('ui2flash');setTimeout(()=>c.classList.remove('ui2flash'),1600)};
+const TGRP=[['כל יום',['b1','b2','bx','ui2irT','b5']],['לימודים',['bqz','b4','bgrp','ba','brpt']],['הכיתה',['bel','b3','binit','brep']],['ניהול',['badm']]];
+function tGrid(){const T=$('v-teacher');if(!T||ROLE!=='teacher')return;T.classList.add('ui2tv');const old=$('ui2TGrid');if(old)old.remove();
+  const C=tCards(),by={};C.forEach(c=>by[tKey(c)]=c);const name=c=>{const h=c.querySelector('.ch');return h?h.textContent.replace(/^[^\u0590-\u05FFA-Za-z]+/,'').trim():''};
+  if(TCAT&&!by[TCAT])TCAT=null;T.querySelectorAll(':scope>.ui2row,:scope>.ui2gh').forEach(e=>e.remove());
+  const S=state.students,cnt={b2:S.filter(x=>{const a=(x.arr||[]).find(v=>v.d===TODAY);return a&&a.t<=450&&!KR.zrOn(x,TODAY)}).length,b4:S.reduce((a,x)=>a+(x.goals||[]).filter(g=>(g.st||(g.grade==null?'pending':''))==='pending'&&g.test).length,0),bgrp:(state.cls.reqs||[]).filter(q=>q.st==='pending').length};
+  const used=new Set();let o=10;const G=TGRP.map(([g,L])=>[g,L.filter(k=>by[k])]);const rest=C.map(tKey).filter(k=>!TGRP.some(([,L])=>L.includes(k)));if(rest.length)G.push(['עוד',rest]);
+  G.forEach(([g,L])=>{if(!L.length)return;const h=document.createElement('div');h.className='ui2gh';h.textContent=g;h.style.order=o++;T.appendChild(h);
+    L.forEach((k,i)=>{const c=by[k];used.add(k);const r=document.createElement('button');r.className='ui2row'+(i===0?' f':'')+(i===L.length-1?' l':'')+(TCAT===k?' on':'');r.dataset.k=k;r.style.order=o++;
+      r.innerHTML=`${tile(TIC[k]||'מדליה')}<span>${esc(name(c).split('·')[0].trim())}</span>${cnt[k]?`<em>${cnt[k]}</em>`:''}<svg class="cv" viewBox="0 0 24 24"><path d="${TCAT===k?'M6 15l6-6 6 6':'M15 6l-6 6 6 6'}"/></svg>`;
+      r.onclick=()=>tOpen(k);T.appendChild(r);c.style.order=o++;c.classList.toggle('ui2open',TCAT===k);c.classList.toggle('ui2hid',TCAT!==k)})});
+  const j=$('tJump');if(j)j.style.display='none'}
+function tOpen(k){if(TCAT===k){ui2TBack();return}TCAT=k;try{sessionStorage.setItem('kr_tcat',k)}catch(e){}tGrid();const r=document.querySelector(`#v-teacher>.ui2row[data-k="${k}"]`);if(r)setTimeout(()=>scrollTo({top:r.getBoundingClientRect().top+scrollY-80,behavior:'smooth'}),40)}
+window.ui2TBack=()=>{TCAT=null;try{sessionStorage.removeItem('kr_tcat')}catch(e){}QZV=null;tGrid()};
+window.ui2Jump=q=>{const e=document.querySelector('#v-teacher '+q);if(!e)return;const c=e.closest('.card')||e;tOpen(tKey(c));c.classList.add('ui2flash');setTimeout(()=>c.classList.remove('ui2flash'),1600)};
 // quizzes: a tile per quiz, tap to see its grades, back to all
 let QZV=null;
 function qzTiles(){const tb=$('qzTBody');if(!tb||ROLE!=='teacher')return;const L=qzList();if(!L.length)return;
@@ -176,8 +180,20 @@ function qzTiles(){const tb=$('qzTBody');if(!tb||ROLE!=='teacher')return;const L
   tb.innerHTML='<div class="qzg">'+L.map(z=>{const R=Object.values(z.res||{}).filter(r=>r.sc!=null),avg=R.length?Math.round(R.reduce((a,r)=>a+r.sc,0)/R.length):null;const st=z.open?(qzLate(z)?'הזמן נגמר':'פתוח'):'סגור';
     return `<button onclick="ui2QzOpen('${z.id}')"><div class="tx"><b>${esc(z.title)}</b><span class="nm"><i>${R.length}/${n}</i> ענו${avg!=null?` · ממוצע <i>${avg}</i>`:''}</span></div><span class="st ${z.open&&!qzLate(z)?'on':''}">${st}</span><svg class="go" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>`}).join('')+'</div>'}
 window.ui2QzOpen=id=>{QZV=id;qzSel=id;renderQz();qzTiles()};window.ui2QzBack=()=>{QZV=null;renderQz();qzTiles()};
+
+// ---------- parents ----------
+const DIC=t=>/אח|אחות|אחים/.test(t)?'חברות':/למד|לימוד|תורה/.test(t)?'מבדק':/קני/.test(t)?'פרסים':/שבת|נר/.test(t)?'זריזין':/ישן|מיטה/.test(t)?'שינה':'חסד בבית';
+function parent(){const P=$('v-parent');if(!P||ROLE==='student')return;const s=me();if(!s)return;P.classList.add('ui2pv');
+  P.querySelectorAll('.card>.ch>i').forEach(i=>{if(i.dataset.u)return;const t=i.parentElement.textContent;i.dataset.u=1;i.innerHTML=tile(/שינה/.test(t)?'שינה':/ארמית/.test(t)?'ארמית':/תפילה/.test(t)?'זריזין':/סיכום|התקדמות/.test(t)?'מדליה':/אחר/.test(t)?'חברות':'חסד בבית')});
+  P.querySelectorAll('#homeDeeds .deed').forEach(b=>{const e=b.querySelector('.e');if(e&&!e.dataset.u){e.dataset.u=1;e.innerHTML=tile(DIC(b.textContent))}});
+  let w=$('ui2PWeek');if(!w){P.querySelector('.leadsub').insertAdjacentHTML('afterend','<div class="card ui2pw" id="ui2PWeek"></div><div class="card ui2pr" id="ui2Praise"></div>');w=$('ui2PWeek')}
+  const wk=KR.il(Date.now()).wk,D=wkDates(),pts=Math.round((s.wk||{})[wk]||0),zr=D.filter(d=>KR.zrOn(s,d)).length,ir=D.filter(d=>s.iron&&s.iron.days[d]).length;
+  const note=(s.hist||[]).find(h=>/המחנך/.test(h.who||'')&&typeof h.t==='string'&&h.t.length>3&&!h.u);
+  w.innerHTML=`<div class="ui2h"><b>השבוע של ${esc(s.first||s.name)}</b><small>מתעדכן כל הזמן</small></div><div class="st"><div><b>${pts}</b><small>נקודות השבוע</small></div><div><b>${zr}</b><small>בקרים בזמן</small></div><div><b>${ir}</b><small>אימוני ברזל</small></div></div>${note?`<p>המחנך כתב: <q>${esc(note.t)}</q></p>`:''}`;
+  $('ui2Praise').innerHTML=`<div class="ui2h"><b>שלחו לו מילה טובה</b><small>מגיעה אליו כשהוא נכנס</small></div><textarea id="ui2PrTx" maxlength="140" placeholder="למשל: גאים בך על העזרה עם האחים היום"></textarea><button class="btn ui2gold" onclick="ui2Praise()">לשלוח לו</button>`}
+window.ui2Praise=()=>{const t=($('ui2PrTx').value||'').trim();if(!t){toast('כתבו כמה מילים');return}if(act({t:'praise',s:state.cur,tx:t})){$('ui2PrTx').value='';toast('💌 נשלח! הוא יראה את זה כשייכנס')}};
 // ---------- hook ----------
-function all(){setup();try{roleBtn();qzTiles();wait();climb();iron();prizes();tWait();ironT();tGrid()}catch(e){console.error(e)}vis()}
+function all(){setup();try{roleBtn();qzTiles();wait();climb();iron();prizes();tWait();ironT();tGrid();parent()}catch(e){console.error(e)}vis()}
 const _r=render;window.render=render=function(){_r.apply(this,arguments);all()};
 if(document.readyState!=='loading')setTimeout(all,0);else addEventListener('DOMContentLoaded',all);
 })();

@@ -137,3 +137,26 @@ body.ui2on[data-role=teacher] #ui2Role{bottom:calc(86px + env(safe-area-inset-bo
 #tod{font-family:Eitan,Gush,sans-serif!important;font-weight:400!important;font-size:31px!important;line-height:1!important;letter-spacing:0;position:relative;z-index:2;display:inline-block;transform:translateY(24px)}
 /* white behind the top so the texture fades in from it */
 html{background:linear-gradient(#fff 0,#fff 90px,#61d0df 70vh)!important}
+
+/* teacher list: thin rows, a topic opens right under its row */
+#v-teacher.ui2tv:not(.hide){display:flex;flex-direction:column}
+#v-teacher.ui2tv>.lead{order:0}#v-teacher.ui2tv>.ui2tw{order:1}#v-teacher.ui2tv>.leadsub{order:0}
+.ui2gh{font:900 15px Gush;color:#0f2c3d;opacity:.85;margin:14px 0 6px;max-width:340px;width:100%;align-self:center;padding:0 6px}
+.ui2row{display:flex;align-items:center;gap:10px;width:100%;max-width:340px;align-self:center;border:0;height:46px;padding:0 12px 0 10px;background:linear-gradient(160deg,#1d4a63,#0f2c3d);color:#fff;font:700 15px Gush;text-align:right;cursor:pointer;border-top:1px solid rgba(255,255,255,.08)}
+.ui2row.f{border-radius:18px 18px 0 0;border-top:0}.ui2row.l{border-radius:0 0 18px 18px}.ui2row.f.l{border-radius:18px}
+.ui2row.on{border-radius:18px 18px 0 0}
+.ui2row .ui2t{width:30px;height:30px;background:none}.ui2row .ui2t svg{width:26px;height:26px}.ui2row span{flex:1}
+.ui2row em{font:900 12px Gush;font-style:normal;color:#3a2604;background:var(--gt);border-radius:99px;padding:2px 9px}
+.ui2row .cv{width:16px;height:16px;stroke:#8fb2c2;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#v-teacher>.card.ui2open{margin-top:0!important;border-radius:0 0 22px 22px!important;max-width:340px;width:100%;align-self:center;box-sizing:border-box;margin-bottom:8px!important}
+/* parents */
+.ui2pv .lead .sname{display:block;font:700 46px/1.05 Reforma,Gush!important;background:var(--gt);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ui2pw{background:linear-gradient(160deg,#1d4a63,#0f2c3d)!important;color:#fff;box-shadow:none!important;border:0!important}
+.ui2pw .st{display:flex;gap:8px}.ui2pw .st div{flex:1;text-align:center;background:rgba(255,255,255,.07);border-radius:14px;padding:9px 4px}
+.ui2pw .st b{display:block;font:900 24px Gush;background:var(--gt);-webkit-background-clip:text;background-clip:text;color:transparent}.ui2pw .st small{font:600 12px Gush;color:#cfe6ea}
+.ui2pw p{font:600 13.5px/1.5 Gush;color:#cfe6ea;margin:10px 2px 0}.ui2pw q{color:#fff;font-weight:800}
+.ui2pr{background:#fbf7ea!important;color:#0f2c3d;box-shadow:none!important;border:0!important}.ui2pr .ui2h small{color:#2f6b55}
+.ui2pr textarea{width:100%;box-sizing:border-box;border:0;border-radius:14px;background:#EAEFC8;padding:10px 12px;font:600 15px Gush;min-height:64px;margin:4px 0 10px;resize:none}
+#v-parent>.ui2pw{order:1}#v-parent>.ui2pr{order:2}
+.ui2pv #homeDeeds .deed .e .ui2t{width:44px;height:44px}
+.ui2pv .card>.ch>i .ui2t{width:30px;height:30px;background:none;display:inline-grid;vertical-align:middle}.ui2pv .card>.ch>i .ui2t svg{width:26px;height:26px}

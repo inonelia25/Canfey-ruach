@@ -223,6 +223,9 @@
       case 'quizOpen': { need(isT); const z = (st.cls.quizzes || []).find(x => x.id === op.id); need(z); z.open = op.open ? 1 : 0; break; }
       case 'quizUntil': { need(isT); const z = (st.cls.quizzes || []).find(x => x.id === op.id); need(z); z.until = op.until ? +op.until : 0; break; }
       case 'quizDel': { need(isT); st.cls.quizzes = (st.cls.quizzes || []).filter(x => x.id !== op.id); break; }
+      case 'praise': { need(r === 'parent' && own(op.s)); const s = S(op.s); const tx = String(op.tx || '').trim().slice(0, 140); need(tx.length >= 2, 'כתבו כמה מילים');
+        const n = (s.hist || []).filter(h => h.who === 'ההורים' && h.pr && il(h.ts).date === T.date).length; need(n < 3, 'אפשר לשלוח עד 3 הודעות ביום');
+        hist(s, { p: '💌', t: 'מילה טובה מההורים: ' + tx, who: 'ההורים', pr: 1 }); break; }
       case 'quizGrade': { need(isT); const z = (st.cls.quizzes || []).find(x => x.id === op.id); need(z, 'המבדק לא נמצא'); S(op.s); z.res = z.res || {};
         if (op.sc === '' || op.sc == null) { if (z.res[op.s] && z.res[op.s].m) delete z.res[op.s]; break; }
         const v = Math.round(+op.sc); need(v >= 0 && v <= 100, 'ציון בין 0 ל-100'); const old = z.res[op.s] || {};
