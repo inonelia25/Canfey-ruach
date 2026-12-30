@@ -78,6 +78,8 @@
     if (!st.cls.mig2) { const k = st.cls.cfg.cats['כיתה'] || (st.cls.cfg.cats['כיתה'] = []); if (!k.some(d => d[1] === 'היה עם ציוד על השולחן')) k.unshift(['🎒', 'היה עם ציוד על השולחן', 3]); st.cls.mig2 = 1; }
     if (!st.cls.mig1) { st.students.forEach(s => { s.goals = (s.goals || []).filter(g => KEEP_SUB.test(g.sub || '')); }); st.cls.mig1 = 1; }
     // Aramaic words from the proofs (ת״ש) of בבא קמא כז:–כח.
+    // 30.12: location check turned off (students could not get registered); the teacher still approves every zariz
+    if (!st.cls.mig18) { if (st.cls.cfg) st.cls.cfg.loc = null; st.cls.mig18 = 1; }
     if (!st.cls.mig17) { const C = st.cls.cfg || (st.cls.cfg = defCfg()); const ICN = { v1: 'hot', v2: 'slush', v3: 'coin', v4: 'pizza' }, SUB = { v1: 'שובר לקיוסק של הישיבה', v2: 'שובר לקיוסק של הישיבה', v3: 'שובר לקיוסק של הישיבה', v4: 'שובר מהמחנך' };
       C.prizes.forEach(p => { if (ICN[p.id]) { p.ic = ICN[p.id]; p.sub = SUB[p.id]; p.name = p.name.replace(' בקיוסק', ''); } });
       if (!C.prizes.find(p => p.id === 'v5')) C.prizes.push({ id: 'v5', e: '🪑', name: 'לשבת ליד מי שאני רוצה', cost: 300, stock: null, ic: 'seat', sub: 'ליום שלם, בתיאום עם המחנך' });
