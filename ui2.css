@@ -126,3 +126,6 @@ body.ui2on[data-role=teacher] #ui2Role{bottom:calc(86px + env(safe-area-inset-bo
 .qzg .go{width:18px;height:18px;flex:none;stroke:#cfe6ea;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .qzrow.ed{cursor:pointer}.qzrow.ed:after{content:"✎";margin-inline-start:8px;opacity:.6}
 .qzb{margin-bottom:4px}.qzt{font:900 20px Gush;margin:10px 0 6px;color:#fff}
+/* student's name: FbReforma */
+@font-face{font-family:Reforma;src:url(ref.woff2) format('woff2');font-weight:700;font-display:swap}
+.bigname #bigName{font-family:Reforma,Gush,sans-serif!important;font-weight:700!important;letter-spacing:.5px}
