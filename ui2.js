@@ -157,7 +157,7 @@ let TCAT=null;try{TCAT=sessionStorage.getItem('kr_tcat')}catch(e){}
 const TIC={b1:'מדליה',bx:'הסוכן X',b2:'זריזין',binit:'חברות',bgrp:'חברות',brpt:'מבדק',bqz:'מבדק',bel:'מבדק',brep:'זריזין',ba:'ארמית',b3:'חברות',b4:'מבדק',b5:'חסד בבית',badm:'מדליה',ui2irT:'נערי הברזל'};
 const TCOL=['#2a9fb0,#1a7584','#1d4a63,#0f2c3d','#3f9a7a,#0D614A','#1a8796,#11606d'];
 function tKey(c){return [...c.classList].find(k=>TIC[k])||c.id}
-function tCards(){return [...document.querySelectorAll('#v-teacher>.card')].filter(c=>!c.classList.contains('ui2tw')&&!c.classList.contains('ui2tgrid'))}
+function tCards(){return [...document.querySelectorAll('#v-teacher>.card')].filter(c=>!c.classList.contains('ui2tw')&&!c.classList.contains('ui2tgrid')&&!c.classList.contains('ui2feed'))}
 const TGRP=[['כל יום',['b1','b2','bx','ui2irT','b5']],['לימודים',['bqz','b4','bgrp','ba','brpt']],['הכיתה',['bel','b3','binit','brep']],['ניהול',['badm']]];
 function tGrid(){const T=$('v-teacher');if(!T||ROLE!=='teacher')return;T.classList.add('ui2tv');const old=$('ui2TGrid');if(old)old.remove();
   const C=tCards(),by={};C.forEach(c=>by[tKey(c)]=c);const name=c=>{const h=c.querySelector('.ch');return h?h.textContent.replace(/^[^\u0590-\u05FFA-Za-z]+/,'').trim():''};
@@ -192,8 +192,25 @@ function parent(){const P=$('v-parent');if(!P||ROLE==='student')return;const s=m
   w.innerHTML=`<div class="ui2h"><b>השבוע של ${esc(s.first||s.name)}</b><small>מתעדכן כל הזמן</small></div><div class="st"><div><b>${pts}</b><small>נקודות השבוע</small></div><div><b>${zr}</b><small>בקרים בזמן</small></div><div><b>${ir}</b><small>אימוני ברזל</small></div></div>${note?`<p>המחנך כתב: <q>${esc(note.t)}</q></p>`:''}`;
   $('ui2Praise').innerHTML=`<div class="ui2h"><b>שלחו לו מילה טובה</b><small>מגיעה אליו כשהוא נכנס</small></div><textarea id="ui2PrTx" maxlength="140" placeholder="למשל: גאים בך על העזרה עם האחים היום"></textarea><button class="btn ui2gold" onclick="ui2Praise()">לשלוח לו</button>`}
 window.ui2Praise=()=>{const t=($('ui2PrTx').value||'').trim();if(!t){toast('כתבו כמה מילים');return}if(act({t:'praise',s:state.cur,tx:t})){$('ui2PrTx').value='';toast('💌 נשלח! הוא יראה את זה כשייכנס')}};
+
+// ---------- teacher: "על הכנף" — everything students, parents and friends did, with approve buttons ----------
+let FF='all',FN=25;
+function feedItems(){const S=state.students,R=[],now=Date.now(),since=now-4*864e5,fm=t=>{const d=KR.il(t);return (d.date===TODAY?'היום':d.date===KR.il(now-864e5).date?'אתמול':d.date.slice(8,10)+'.'+d.date.slice(5,7))+' '+fmtT(d.min)};
+  const icW=w=>/ההורים/.test(w)?'חסד בבית':/חבר/.test(w)?'חברות':/ברזל/.test(w)?'נערי הברזל':/פרסים/.test(w)?'פרסים':/ארמית/.test(w)?'ארמית':/תרומה/.test(w)?'מדליה':'מדליה';
+  S.forEach((x,i)=>{const nm=x.first||x.name;
+    const a=(x.arr||[]).find(v=>v.d===TODAY);if(a){const ok=KR.zrOn(x,TODAY),can=a.t<=450&&!ok;R.push({ts:a.ts||Date.parse(TODAY+'T05:00:00Z')+a.t*6e4-2*36e5,ic:'זריזין',t:`${nm} נרשם לתפילה`,w:fmtT(a.t)+(ok?' · אושר':a.t<=450?'':' · אחרי 7:30'),act:can?`act({t:'zr',list:[${i}]})&&toast('אושר')`:'',pend:can})}
+    (x.goals||[]).filter(g=>(g.st||(g.grade==null?'pending':''))==='pending'&&g.test).forEach(g=>{const T=(state.cls.tests||[]).find(t=>t.id===g.test);R.push({ts:g.ts||now,ic:'מבדק',t:`${nm} הציב יעד: ${g.goal!=null?g.goal:''}${T?' ב'+T.sub:''}`,w:'יעד במבחן',act:`act({t:'goalOk',s:${i},g:'${g.id}'})&&toast('היעד אושר')`,pend:1})});
+    (x.hist||[]).filter(h=>h.ts>since&&!h.u&&!/המחנך/.test(h.who||'')&&h.who!=='זריזין').forEach(h=>R.push({ts:h.ts,ic:icW(h.who||''),t:`${nm} · ${String(h.t).replace(/^מילה טובה מההורים: /,'מילה טובה מההורים: ')}`,w:(h.who||'')+(typeof h.p==='number'&&h.p?` · \u2066${h.p>0?'+':''}${h.p}\u2069`:'')+' · '+fm(h.ts)}))});
+  (state.cls.reqs||[]).filter(q=>q.st==='pending').forEach(q=>R.push({ts:q.ts||now,ic:'חברות',t:`בקשה לחבורת לימוד${q.name?': '+q.name:''}`,w:'מחכה לאישור',act:`act({t:'grpOk',id:'${q.id}'})&&toast('אושר')`,pend:1}));
+  return R.sort((a,b)=>(b.pend?1:0)-(a.pend?1:0)||b.ts-a.ts)}
+function feed(){const T=$('v-teacher');if(!T||ROLE!=='teacher')return;let el=$('ui2Feed');if(!el){$('ui2TWait').insertAdjacentHTML('afterend','<div class="card ui2feed" id="ui2Feed"></div>');el=$('ui2Feed')}
+  const A=feedItems(),P=A.filter(r=>r.pend),L=FF==='pend'?P:FF==='today'?A.filter(r=>KR.il(r.ts).date===TODAY):A,zrP=A.filter(r=>r.pend&&r.ic==='זריזין');
+  el.innerHTML=`<div class="ui2h"><b>על הכנף</b><small>מה קרה בכיתה</small></div><div class="seg2">${[['all','הכול'],['pend',`לאישור${P.length?' · '+P.length:''}`],['today','היום']].map(([k,t])=>`<button class="${FF===k?'on':''}" onclick="ui2FF('${k}')">${t}</button>`).join('')}</div>`+
+   (L.length?L.slice(0,FN).map((r,j)=>`<div class="fi">${tile(r.ic)}<div class="tx"><b>${esc(r.t)}</b><small>${esc(r.w)}</small></div>${r.act?`<button onclick="${r.act.replace(/"/g,'&quot;')}">לאשר</button>`:''}</div>`).join(''):'<div class="emp">אין כאן כלום כרגע</div>')+
+   (L.length>FN?`<button class="more2" onclick="ui2FM()">עוד ${L.length-FN}</button>`:'')+(zrP.length>1?`<button class="btn ui2gold" onclick="act({t:'zr',list:[${zrP.map(r=>r.act.match(/\[(\d+)\]/)[1]).join(',')}]})&&toast('כל הזריזין אושרו')">לאשר את כל ${zrP.length} הזריזין</button>`:'')}
+window.ui2FF=k=>{FF=k;FN=25;feed()};window.ui2FM=()=>{FN+=25;feed()};
 // ---------- hook ----------
-function all(){setup();try{roleBtn();qzTiles();wait();climb();iron();prizes();tWait();ironT();tGrid();parent()}catch(e){console.error(e)}vis()}
+function all(){setup();try{roleBtn();qzTiles();wait();climb();iron();prizes();tWait();feed();ironT();tGrid();parent()}catch(e){console.error(e)}vis()}
 const _r=render;window.render=render=function(){_r.apply(this,arguments);all()};
 if(document.readyState!=='loading')setTimeout(all,0);else addEventListener('DOMContentLoaded',all);
 })();
