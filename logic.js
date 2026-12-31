@@ -78,6 +78,13 @@
     if (!st.cls.mig2) { const k = st.cls.cfg.cats['כיתה'] || (st.cls.cfg.cats['כיתה'] = []); if (!k.some(d => d[1] === 'היה עם ציוד על השולחן')) k.unshift(['🎒', 'היה עם ציוד על השולחן', 3]); st.cls.mig2 = 1; }
     if (!st.cls.mig1) { st.students.forEach(s => { s.goals = (s.goals || []).filter(g => KEEP_SUB.test(g.sub || '')); }); st.cls.mig1 = 1; }
     // Aramaic words from the proofs (ת״ש) of בבא קמא כז:–כח.
+    // 31.12: excelled in the first-period Gemara lesson: +5 and a message (students by id only)
+    if (!st.cls.mig20) { const ts = Date.parse('2026-12-31T10:58:00Z'), wk = il(ts).wk, BOTH = ['s25', 's02', 's15', 's28'];
+      ['s25', 's02', 's22', 's15', 's01', 's28'].forEach(id => { const s = st.students.find(x => x.id === id); if (!s) return;
+        s.points += 5; s.wallet += 5; s.goalPts += 5; s.wk = s.wk || {}; s.wk[wk] = (s.wk[wk] || 0) + 5;
+        s.msg = BOTH.includes(id) ? 'ישר כוח! היום הצטיינת פעמיים: בשיעור גמרא בבוקר ובשיעור אנגלית, ועל כל אחד מהם 5 נקודות. רק חזק ואמץ!' : 'ישר כוח! הצטיינות בשיעור גמרא בבוקר, ועל זה 5 נקודות. רק חזק ואמץ!';
+        s.hist.unshift({ id: 'm20' + id, ts, p: 5, t: 'הצטיינות בשיעור גמרא בבוקר', who: TEACHER, q: 0, w: 5, l: 5, g: 5 }); });
+      st.cls.mig20 = 1; }
     // 31.12: participated nicely in the English lesson: +5 and a message (students by id only)
     if (!st.cls.mig19) { const ts = Date.parse('2026-12-31T10:20:00Z'), wk = il(ts).wk, MSG = 'ישר כוח! השתתפות יפה מאוד בשיעור אנגלית, ועל זה 5 נקודות. רק חזק ואמץ!';
       ['s02', 's25', 's15', 's18', 's07', 's14', 's28', 's04'].forEach(id => { const s = st.students.find(x => x.id === id); if (!s) return;
