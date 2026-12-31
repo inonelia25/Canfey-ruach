@@ -173,3 +173,6 @@ html{background:linear-gradient(#fff 0,#fff 90px,#61d0df 70vh)!important}
 .ui2feed .fi button{flex:none;border:0;border-radius:99px;padding:6px 12px;font:900 12.5px Gush;color:#3a2604;background:var(--gt);cursor:pointer}
 .ui2feed .more2{display:block;width:100%;margin-top:6px;border:0;background:rgba(15,44,61,.15);color:#0f2c3d;font:800 13px Gush;border-radius:99px;padding:7px;cursor:pointer}
 .ui2feed .emp{font:600 13.5px Gush;opacity:.7;padding:6px 2px}.ui2feed .ui2gold{display:block;width:100%;margin-top:8px}
+
+.ui2pm{background:linear-gradient(160deg,#2a5a75,#123447)!important;color:#fff;box-shadow:none!important;border:0!important}
+.ui2pm small{display:block;font:700 13px Gush;color:#f5d27a;margin-bottom:4px}.ui2pm div{font:700 17px/1.45 Gush}

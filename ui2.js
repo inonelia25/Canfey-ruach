@@ -187,6 +187,10 @@ function parent(){const P=$('v-parent');if(!P||ROLE==='student')return;const s=m
   P.querySelectorAll('.card>.ch>i').forEach(i=>{if(i.dataset.u)return;const t=i.parentElement.textContent;i.dataset.u=1;i.innerHTML=tile(/שינה/.test(t)?'שינה':/ארמית/.test(t)?'ארמית':/תפילה/.test(t)?'זריזין':/סיכום|התקדמות/.test(t)?'מדליה':/אחר/.test(t)?'חברות':'חסד בבית')});
   P.querySelectorAll('#homeDeeds .deed').forEach(b=>{const e=b.querySelector('.e');if(e&&!e.dataset.u){e.dataset.u=1;e.innerHTML=tile(DIC(b.textContent))}});
   let w=$('ui2PWeek');if(!w){P.querySelector('.leadsub').insertAdjacentHTML('afterend','<div class="card ui2pw" id="ui2PWeek"></div><div class="card ui2pr" id="ui2Praise"></div>');w=$('ui2PWeek')}
+  let pm=$('ui2PMsg');if(!pm){P.querySelector('.leadsub').insertAdjacentHTML('afterend','<div class="card ui2pm" id="ui2PMsg"></div>');pm=$('ui2PMsg')}
+  pm.classList.toggle('ui2hid',!s.msg);if(s.msg){pm.innerHTML=`<small>הודעה מהמחנך ינון אליה ל${esc(s.first||s.name)}</small><div>${esc(s.msg)}</div>`;
+    let seen='';try{seen=localStorage.getItem('kr_pmsg'+state.cur)||''}catch(e){}
+    if(ROLE==='parent'&&seen!==s.msg){try{localStorage.setItem('kr_pmsg'+state.cur,s.msg)}catch(e){}setTimeout(()=>whenFree(()=>{$('ovMedal').innerHTML=tile('חברות','big');$('ovTitle').textContent='הודעה מהמחנך';$('ovText').textContent=s.msg;$('ovBtn').textContent='תודה!';$('ovBtn').onclick=null;$('overlay').classList.add('show')}),1500)}}
   const wk=KR.il(Date.now()).wk,D=wkDates(),pts=Math.round((s.wk||{})[wk]||0),zr=D.filter(d=>KR.zrOn(s,d)).length,ir=D.filter(d=>s.iron&&s.iron.days[d]).length;
   const note=(s.hist||[]).find(h=>/המחנך/.test(h.who||'')&&typeof h.t==='string'&&h.t.length>3&&!h.u);
   w.innerHTML=`<div class="ui2h"><b>השבוע של ${esc(s.first||s.name)}</b><small>מתעדכן כל הזמן</small></div><div class="st"><div><b>${pts}</b><small>נקודות השבוע</small></div><div><b>${zr}</b><small>בקרים בזמן</small></div><div><b>${ir}</b><small>אימוני ברזל</small></div></div>${note?`<p>המחנך כתב: <q>${esc(note.t)}</q></p>`:''}`;
