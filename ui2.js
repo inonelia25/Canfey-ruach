@@ -149,7 +149,7 @@ function roleBtn(){if(document.body.dataset.role!=='teacher'||$('ui2Role'))retur
   document.body.insertAdjacentHTML('beforeend','<button id="ui2Role" aria-label="החלפת תצוגה"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1-3.6 3.8-5.6 7-5.6s6 2 7 5.6"/><path d="M17.5 4.5l2 2-2 2M6.5 4.5l-2 2 2 2"/></svg><span></span></button>');
   const b=$('ui2Role'),lab=()=>{const on=nav.querySelector('.on');b.querySelector('span').textContent=on?on.textContent:''};lab();
   b.onclick=e=>{e.stopPropagation();document.body.classList.toggle('navOpen')};
-  nav.addEventListener('click',()=>setTimeout(()=>{document.body.classList.remove('navOpen');lab();vis()},30));
+  nav.addEventListener('click',()=>setTimeout(()=>{document.body.classList.remove('navOpen');lab();parent._shown=0;all()},30));
   document.addEventListener('click',e=>{if(!e.target.closest('.nav,#ui2Role'))document.body.classList.remove('navOpen')})}
 
 // ---------- teacher: categories as tiles; one opens at a time ----------
@@ -191,12 +191,29 @@ function parent(){const P=$('v-parent');if(!P||ROLE==='student')return;const s=m
   const acked=s.msgAck&&s.msgAck.tx===s.msg,open=s.msg&&!acked;pm.classList.toggle('ui2hid',!open);
   if(open){pm.innerHTML=`<small>הודעה מהמחנך ינון אליה ל${esc(s.first||s.name)}</small><div>${esc(s.msg)}</div><button class="btn ui2gold" onclick="ui2PMsgSheet()">לקרוא ולאשר</button>`;
     let seen='';try{seen=sessionStorage.getItem('kr_pmsg'+state.cur)||''}catch(e){}
-    if(ROLE==='parent'&&seen!==s.msg){try{sessionStorage.setItem('kr_pmsg'+state.cur,s.msg)}catch(e){}setTimeout(()=>whenFree(ui2PMsgSheet),1200)}}
+}
+  if(!parent._shown&&!P.classList.contains('hide')){parent._shown=1;setTimeout(()=>whenFree(()=>ui2PNew(false)),1100)}
   const wk=KR.il(Date.now()).wk,D=wkDates(),pts=Math.round((s.wk||{})[wk]||0),zr=D.filter(d=>KR.zrOn(s,d)).length,ir=D.filter(d=>s.iron&&s.iron.days[d]).length;
   const note=(s.hist||[]).find(h=>/המחנך/.test(h.who||'')&&typeof h.t==='string'&&h.t.length>3&&!h.u);
   w.innerHTML=`<div class="ui2h"><b>השבוע של ${esc(s.first||s.name)}</b><small>מתעדכן כל הזמן</small></div><div class="st"><div><b>${pts}</b><small>נקודות השבוע</small></div><div><b>${zr}</b><small>בקרים בזמן</small></div><div><b>${ir}</b><small>אימוני ברזל</small></div></div>${note?`<p>המחנך כתב: <q>${esc(note.t)}</q></p>`:''}`;
   $('ui2Praise').innerHTML=`<div class="ui2h"><b>שלחו לו מילה טובה</b><small>מגיעה אליו כשהוא נכנס</small></div><textarea id="ui2PrTx" maxlength="140" placeholder="למשל: גאים בך על העזרה עם האחים היום"></textarea><button class="btn ui2gold" onclick="ui2Praise()">לשלוח לו</button>`}
-window.ui2PMsgSheet=()=>{const s=me();if(!s||!s.msg)return;let P=$('ui2New');if(!P){document.body.insertAdjacentHTML('beforeend','<div id="ui2New"><div class="sh"></div></div>');P=$('ui2New')}
+function pNewItems(s){const K='kr_pseen'+state.cur;let seen=0;try{seen=+localStorage.getItem(K)||0}catch(e){}
+  const since=seen||Date.now()-3*864e5,R=[];
+  (s.hist||[]).filter(h=>h.ts>since&&!h.u&&h.who!=='ההורים').slice(0,6).forEach(h=>{const num=typeof h.p==='number';
+    const ic=h.z||/זריז/.test(h.t)?'זריזין':/חבר/.test(h.who||'')?'חברות':/ברזל/.test(h.who||'')?'נערי הברזל':/ארמית/.test(h.who||'')?'ארמית':/פרסים/.test(h.who||'')?'פרסים':'מדליה';
+    R.push({ic,t:(num&&h.p>0?`\u2066+${h.p}\u2069 · `:'')+h.t,s:h.who||''})});return R}
+window.ui2PNew=force=>{const s=me();if(!s)return;const msgOpen=s.msg&&!(s.msgAck&&s.msgAck.tx===s.msg),R=pNewItems(s);if(!force&&!msgOpen&&!R.length)return;
+  let P=$('ui2New');if(!P){document.body.insertAdjacentHTML('beforeend','<div id="ui2New"><div class="sh"></div></div>');P=$('ui2New')}
+  const nm=esc(s.first||s.name),n=R.length+(msgOpen?1:0);
+  P.querySelector('.sh').innerHTML=`<h3>מה חדש אצל ${nm}</h3><small>${n?(n===1?'דבר אחד חדש':n+' דברים חדשים')+' מאז שהייתם כאן':'אין חדש מאז הפעם הקודמת'}</small>`+
+   (msgOpen?`<div class="ui2it pmq">${tile('חברות')}<div class="tx"><b>${esc(s.msg)}</b><small>הודעה מהמחנך ינון אליה</small></div></div><label class="treat"><input type="checkbox" id="ui2Treat"><span><b>רוצים לפנק את ${nm}?</b><small>עוד 2 נקודות מכם, על ההודעה הזאת</small></span></label>`:'')+
+   R.slice(0,4).map(r=>`<div class="ui2it">${tile(r.ic)}<div class="tx"><b>${esc(r.t)}</b>${r.s?`<small>${esc(r.s)}</small>`:''}</div></div>`).join('')+(R.length>4?`<div class="more">ועוד ${R.length-4}</div>`:'')+
+   `<button class="btn ui2gold">${msgOpen?'קראנו, תודה!':'יאללה!'}</button>`;
+  const close=()=>{P.classList.remove('on');try{if(ROLE==='parent')localStorage.setItem('kr_pseen'+state.cur,Date.now())}catch(e){}};P.onclick=e=>{if(e.target===P)close()};
+  P.querySelector('.ui2gold').onclick=()=>{if(msgOpen){const t=$('ui2Treat').checked;if(ROLE!=='parent'){close();toast('בתצוגה של המורה זה רק לראות. אצל ההורים זה יאשר');return}if(!act({t:'msgAck',s:state.cur,treat:t?1:0}))return;toast(t?`💛 ${s.first||s.name} קיבל עוד 2 נקודות מכם`:'תודה! המחנך יראה שקראתם')}close()};
+  requestAnimationFrame(()=>P.classList.add('on'))};
+window.ui2PMsgSheet=()=>ui2PNew(true);
+window.ui2PMsgSheetOld=()=>{const s=me();if(!s||!s.msg)return;let P=$('ui2New');if(!P){document.body.insertAdjacentHTML('beforeend','<div id="ui2New"><div class="sh"></div></div>');P=$('ui2New')}
   const nm=esc(s.first||s.name);P.querySelector('.sh').innerHTML=`<h3>הודעה מהמחנך</h3><small>על ${nm}</small><div class="ui2it pmq">${tile('חברות')}<div class="tx"><b>${esc(s.msg)}</b><small>המחנך ינון אליה</small></div></div>
    <label class="treat"><input type="checkbox" id="ui2Treat"><span><b>רוצים לפנק את ${nm}?</b><small>עוד 2 נקודות מכם, על ההודעה הזאת</small></span></label><button class="btn ui2gold">קראנו, תודה!</button>`;
   const close=()=>P.classList.remove('on');P.onclick=e=>{if(e.target===P)close()};
