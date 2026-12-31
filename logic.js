@@ -97,6 +97,11 @@
         s.msg = 'ישר כוח! היום הצטיינת פעמיים: בשיעור גמרא בבוקר ובשיעור אנגלית, ועל כל אחד מהם 5 נקודות. רק חזק ואמץ!';
         s.hist.unshift({ id: 'm21s04', ts, p: 5, t: 'הצטיינות בשיעור גמרא בבוקר', who: TEACHER, q: 0, w: 5, l: 5, g: 5 }); }
       st.cls.mig21 = 1; }
+    // 31.12: undo the Gemara +5 given to s04 by mistake; back to the English message only
+    if (!st.cls.mig22) { const s = st.students.find(x => x.id === 's04'), ts = Date.parse('2026-12-31T11:30:00Z'), wk = il(ts).wk;
+      if (s && st.cls.mig21) { const i = s.hist.findIndex(h => h.id === 'm21s04'); if (i >= 0) { s.hist.splice(i, 1); s.points -= 5; s.wallet -= 5; s.goalPts -= 5; if (s.wk && s.wk[wk]) s.wk[wk] -= 5; }
+        s.msg = 'ישר כוח! השתתפות יפה מאוד בשיעור אנגלית, ועל זה 5 נקודות. רק חזק ואמץ!'; }
+      st.cls.mig22 = 1; }
     // 30.12: location check turned off (students could not get registered); the teacher still approves every zariz
     if (!st.cls.mig18) { if (st.cls.cfg) st.cls.cfg.loc = null; st.cls.mig18 = 1; }
     if (!st.cls.mig17) { const C = st.cls.cfg || (st.cls.cfg = defCfg()); const ICN = { v1: 'hot', v2: 'slush', v3: 'coin', v4: 'pizza' }, SUB = { v1: 'שובר לקיוסק של הישיבה', v2: 'שובר לקיוסק של הישיבה', v3: 'שובר לקיוסק של הישיבה', v4: 'שובר מהמחנך' };
