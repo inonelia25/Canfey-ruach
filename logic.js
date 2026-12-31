@@ -78,6 +78,12 @@
     if (!st.cls.mig2) { const k = st.cls.cfg.cats['כיתה'] || (st.cls.cfg.cats['כיתה'] = []); if (!k.some(d => d[1] === 'היה עם ציוד על השולחן')) k.unshift(['🎒', 'היה עם ציוד על השולחן', 3]); st.cls.mig2 = 1; }
     if (!st.cls.mig1) { st.students.forEach(s => { s.goals = (s.goals || []).filter(g => KEEP_SUB.test(g.sub || '')); }); st.cls.mig1 = 1; }
     // Aramaic words from the proofs (ת״ש) of בבא קמא כז:–כח.
+    // 31.12: participated nicely in the English lesson: +5 and a message (students by id only)
+    if (!st.cls.mig19) { const ts = Date.parse('2026-12-31T10:20:00Z'), wk = il(ts).wk, MSG = 'ישר כוח! השתתפות יפה מאוד בשיעור אנגלית, ועל זה 5 נקודות. רק חזק ואמץ!';
+      ['s02', 's25', 's15', 's18', 's07', 's14', 's28', 's04'].forEach(id => { const s = st.students.find(x => x.id === id); if (!s) return;
+        s.points += 5; s.wallet += 5; s.goalPts += 5; s.wk = s.wk || {}; s.wk[wk] = (s.wk[wk] || 0) + 5; s.msg = MSG;
+        s.hist.unshift({ id: 'm19' + id, ts, p: 5, t: 'השתתפות יפה בשיעור אנגלית', who: TEACHER, q: 0, w: 5, l: 5, g: 5 }); });
+      st.cls.mig19 = 1; }
     // 30.12: location check turned off (students could not get registered); the teacher still approves every zariz
     if (!st.cls.mig18) { if (st.cls.cfg) st.cls.cfg.loc = null; st.cls.mig18 = 1; }
     if (!st.cls.mig17) { const C = st.cls.cfg || (st.cls.cfg = defCfg()); const ICN = { v1: 'hot', v2: 'slush', v3: 'coin', v4: 'pizza' }, SUB = { v1: 'שובר לקיוסק של הישיבה', v2: 'שובר לקיוסק של הישיבה', v3: 'שובר לקיוסק של הישיבה', v4: 'שובר מהמחנך' };
