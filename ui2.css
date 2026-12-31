@@ -181,3 +181,5 @@ html{background:linear-gradient(#fff 0,#fff 90px,#61d0df 70vh)!important}
 #ui2New .treat{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px 14px;margin:4px 0 8px;cursor:pointer}
 #ui2New .treat input{width:24px;height:24px;accent-color:#1a8796;flex:none}#ui2New .treat b{display:block;font:800 16px Gush;color:#0f2c3d}#ui2New .treat small{font:600 13px Gush;color:#2f6b55}
 .ui2pm .btn{margin-top:12px}
+/* parents: son's name in the same gold texture as the student's name */
+.ui2pv .lead .sname.gold-t,.ui2pv .lead .sname{background:linear-gradient(135deg,rgba(253,215,111,.35),rgba(226,172,69,0) 55%,rgba(253,215,111,.3)),url(img/gold.webp) center/cover!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 2px 0 rgba(11,61,74,.35));animation:none!important}
