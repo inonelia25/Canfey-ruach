@@ -194,7 +194,7 @@ function parent(){const P=$('v-parent');if(!P||ROLE==='student')return;const s=m
 window.ui2Praise=()=>{const t=($('ui2PrTx').value||'').trim();if(!t){toast('כתבו כמה מילים');return}if(act({t:'praise',s:state.cur,tx:t})){$('ui2PrTx').value='';toast('💌 נשלח! הוא יראה את זה כשייכנס')}};
 
 // ---------- teacher: "על הכנף" — everything students, parents and friends did, with approve buttons ----------
-let FF='all',FN=25;
+let FF='all',FN=25,FOPEN=false;
 function feedItems(){const S=state.students,R=[],now=Date.now(),since=now-4*864e5,fm=t=>{const d=KR.il(t);return (d.date===TODAY?'היום':d.date===KR.il(now-864e5).date?'אתמול':d.date.slice(8,10)+'.'+d.date.slice(5,7))+' '+fmtT(d.min)};
   const icW=w=>/ההורים/.test(w)?'חסד בבית':/חבר/.test(w)?'חברות':/ברזל/.test(w)?'נערי הברזל':/פרסים/.test(w)?'פרסים':/ארמית/.test(w)?'ארמית':/תרומה/.test(w)?'מדליה':'מדליה';
   S.forEach((x,i)=>{const nm=x.first||x.name;
@@ -206,9 +206,9 @@ function feedItems(){const S=state.students,R=[],now=Date.now(),since=now-4*864e
 function feed(){const T=$('v-teacher');if(!T||ROLE!=='teacher')return;let el=$('ui2Feed');if(!el){$('ui2TWait').insertAdjacentHTML('afterend','<div class="card ui2feed" id="ui2Feed"></div>');el=$('ui2Feed')}
   const A=feedItems(),P=A.filter(r=>r.pend),L=FF==='pend'?P:FF==='today'?A.filter(r=>KR.il(r.ts).date===TODAY):A,zrP=A.filter(r=>r.pend&&r.ic==='זריזין');
   el.innerHTML=`<div class="ui2h"><b>על הכנף</b><small>מה קרה בכיתה</small></div><div class="seg2">${[['all','הכול'],['pend',`לאישור${P.length?' · '+P.length:''}`],['today','היום']].map(([k,t])=>`<button class="${FF===k?'on':''}" onclick="ui2FF('${k}')">${t}</button>`).join('')}</div>`+
-   (L.length?L.slice(0,FN).map((r,j)=>`<div class="fi">${tile(r.ic)}<div class="tx"><b>${esc(r.t)}</b><small>${esc(r.w)}</small></div>${r.act?`<button onclick="${r.act.replace(/"/g,'&quot;')}">לאשר</button>`:''}</div>`).join(''):'<div class="emp">אין כאן כלום כרגע</div>')+
-   (L.length>FN?`<button class="more2" onclick="ui2FM()">עוד ${L.length-FN}</button>`:'')+(zrP.length>1?`<button class="btn ui2gold" onclick="act({t:'zr',list:[${zrP.map(r=>r.act.match(/\[(\d+)\]/)[1]).join(',')}]})&&toast('כל הזריזין אושרו')">לאשר את כל ${zrP.length} הזריזין</button>`:'')}
-window.ui2FF=k=>{FF=k;FN=25;feed()};window.ui2FM=()=>{FN+=25;feed()};
+   (L.length?L.slice(0,FOPEN?FN:2).map((r,j)=>`<div class="fi">${tile(r.ic)}<div class="tx"><b>${esc(r.t)}</b><small>${esc(r.w)}</small></div>${r.act?`<button onclick="${r.act.replace(/"/g,'&quot;')}">לאשר</button>`:''}</div>`).join(''):'<div class="emp">אין כאן כלום כרגע</div>')+
+   (!FOPEN&&L.length>2?`<button class="more2" onclick="ui2FO(1)">לראות הכול · עוד ${L.length-2}</button>`:'')+(FOPEN&&L.length>FN?`<button class="more2" onclick="ui2FM()">עוד ${L.length-FN}</button>`:'')+(FOPEN?`<button class="more2" onclick="ui2FO(0)">לסגור</button>`:'')+(zrP.length>1?`<button class="btn ui2gold" onclick="act({t:'zr',list:[${zrP.map(r=>r.act.match(/\[(\d+)\]/)[1]).join(',')}]})&&toast('כל הזריזין אושרו')">לאשר את כל ${zrP.length} הזריזין</button>`:'')}
+window.ui2FF=k=>{FF=k;FN=25;feed()};window.ui2FO=o=>{FOPEN=!!o;FN=25;feed();if(!o){const e=$('ui2Feed');e&&scrollTo({top:e.getBoundingClientRect().top+scrollY-80,behavior:'smooth'})}};window.ui2FM=()=>{FN+=25;feed()};
 // ---------- hook ----------
 function all(){setup();try{roleBtn();qzTiles();wait();climb();iron();prizes();tWait();feed();ironT();tGrid();parent()}catch(e){console.error(e)}vis()}
 const _r=render;window.render=render=function(){_r.apply(this,arguments);all()};
