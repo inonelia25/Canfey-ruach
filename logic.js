@@ -102,6 +102,11 @@
       if (s && st.cls.mig21) { const i = s.hist.findIndex(h => h.id === 'm21s04'); if (i >= 0) { s.hist.splice(i, 1); s.points -= 5; s.wallet -= 5; s.goalPts -= 5; if (s.wk && s.wk[wk]) s.wk[wk] -= 5; }
         s.msg = 'ישר כוח! השתתפות יפה מאוד בשיעור אנגלית, ועל זה 5 נקודות. רק חזק ואמץ!'; }
       st.cls.mig22 = 1; }
+    // 31.12: wording: English = worked and participated nicely (not "excelled")
+    if (!st.cls.mig23) { const EN = 'ישר כוח! עבדת יפה והשתתפת יפה בשיעור אנגלית, ועל זה 5 נקודות. רק חזק ואמץ!', BOTH = 'ישר כוח! היום הצטיינת בשיעור גמרא בבוקר, ועבדת יפה בשיעור אנגלית. על כל אחד מהם 5 נקודות. רק חזק ואמץ!';
+      ['s18', 's07', 's14', 's04'].forEach(id => { const s = st.students.find(x => x.id === id); if (s) s.msg = EN; });
+      ['s25', 's02', 's15', 's28'].forEach(id => { const s = st.students.find(x => x.id === id); if (s) s.msg = BOTH; });
+      st.cls.mig23 = 1; }
     // 30.12: location check turned off (students could not get registered); the teacher still approves every zariz
     if (!st.cls.mig18) { if (st.cls.cfg) st.cls.cfg.loc = null; st.cls.mig18 = 1; }
     if (!st.cls.mig17) { const C = st.cls.cfg || (st.cls.cfg = defCfg()); const ICN = { v1: 'hot', v2: 'slush', v3: 'coin', v4: 'pizza' }, SUB = { v1: 'שובר לקיוסק של הישיבה', v2: 'שובר לקיוסק של הישיבה', v3: 'שובר לקיוסק של הישיבה', v4: 'שובר מהמחנך' };
