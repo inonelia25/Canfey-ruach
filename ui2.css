@@ -176,3 +176,8 @@ html{background:linear-gradient(#fff 0,#fff 90px,#61d0df 70vh)!important}
 
 .ui2pm{background:linear-gradient(160deg,#2a5a75,#123447)!important;color:#fff;box-shadow:none!important;border:0!important}
 .ui2pm small{display:block;font:700 13px Gush;color:#f5d27a;margin-bottom:4px}.ui2pm div{font:700 17px/1.45 Gush}
+
+#ui2New .pmq .tx b{font:800 17px/1.45 Gush}
+#ui2New .treat{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px 14px;margin:4px 0 8px;cursor:pointer}
+#ui2New .treat input{width:24px;height:24px;accent-color:#1a8796;flex:none}#ui2New .treat b{display:block;font:800 16px Gush;color:#0f2c3d}#ui2New .treat small{font:600 13px Gush;color:#2f6b55}
+.ui2pm .btn{margin-top:12px}

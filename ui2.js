@@ -188,13 +188,20 @@ function parent(){const P=$('v-parent');if(!P||ROLE==='student')return;const s=m
   P.querySelectorAll('#homeDeeds .deed').forEach(b=>{const e=b.querySelector('.e');if(e&&!e.dataset.u){e.dataset.u=1;e.innerHTML=tile(DIC(b.textContent))}});
   let w=$('ui2PWeek');if(!w){P.querySelector('.leadsub').insertAdjacentHTML('afterend','<div class="card ui2pw" id="ui2PWeek"></div><div class="card ui2pr" id="ui2Praise"></div>');w=$('ui2PWeek')}
   let pm=$('ui2PMsg');if(!pm){P.querySelector('.leadsub').insertAdjacentHTML('afterend','<div class="card ui2pm" id="ui2PMsg"></div>');pm=$('ui2PMsg')}
-  pm.classList.toggle('ui2hid',!s.msg);if(s.msg){pm.innerHTML=`<small>הודעה מהמחנך ינון אליה ל${esc(s.first||s.name)}</small><div>${esc(s.msg)}</div>`;
-    let seen='';try{seen=localStorage.getItem('kr_pmsg'+state.cur)||''}catch(e){}
-    if(ROLE==='parent'&&seen!==s.msg){try{localStorage.setItem('kr_pmsg'+state.cur,s.msg)}catch(e){}setTimeout(()=>whenFree(()=>{$('ovMedal').innerHTML=tile('חברות','big');$('ovTitle').textContent='הודעה מהמחנך';$('ovText').textContent=s.msg;$('ovBtn').textContent='תודה!';$('ovBtn').onclick=null;$('overlay').classList.add('show')}),1500)}}
+  const acked=s.msgAck&&s.msgAck.tx===s.msg,open=s.msg&&!acked;pm.classList.toggle('ui2hid',!open);
+  if(open){pm.innerHTML=`<small>הודעה מהמחנך ינון אליה ל${esc(s.first||s.name)}</small><div>${esc(s.msg)}</div><button class="btn ui2gold" onclick="ui2PMsgSheet()">לקרוא ולאשר</button>`;
+    let seen='';try{seen=sessionStorage.getItem('kr_pmsg'+state.cur)||''}catch(e){}
+    if(ROLE==='parent'&&seen!==s.msg){try{sessionStorage.setItem('kr_pmsg'+state.cur,s.msg)}catch(e){}setTimeout(()=>whenFree(ui2PMsgSheet),1200)}}
   const wk=KR.il(Date.now()).wk,D=wkDates(),pts=Math.round((s.wk||{})[wk]||0),zr=D.filter(d=>KR.zrOn(s,d)).length,ir=D.filter(d=>s.iron&&s.iron.days[d]).length;
   const note=(s.hist||[]).find(h=>/המחנך/.test(h.who||'')&&typeof h.t==='string'&&h.t.length>3&&!h.u);
   w.innerHTML=`<div class="ui2h"><b>השבוע של ${esc(s.first||s.name)}</b><small>מתעדכן כל הזמן</small></div><div class="st"><div><b>${pts}</b><small>נקודות השבוע</small></div><div><b>${zr}</b><small>בקרים בזמן</small></div><div><b>${ir}</b><small>אימוני ברזל</small></div></div>${note?`<p>המחנך כתב: <q>${esc(note.t)}</q></p>`:''}`;
   $('ui2Praise').innerHTML=`<div class="ui2h"><b>שלחו לו מילה טובה</b><small>מגיעה אליו כשהוא נכנס</small></div><textarea id="ui2PrTx" maxlength="140" placeholder="למשל: גאים בך על העזרה עם האחים היום"></textarea><button class="btn ui2gold" onclick="ui2Praise()">לשלוח לו</button>`}
+window.ui2PMsgSheet=()=>{const s=me();if(!s||!s.msg)return;let P=$('ui2New');if(!P){document.body.insertAdjacentHTML('beforeend','<div id="ui2New"><div class="sh"></div></div>');P=$('ui2New')}
+  const nm=esc(s.first||s.name);P.querySelector('.sh').innerHTML=`<h3>הודעה מהמחנך</h3><small>על ${nm}</small><div class="ui2it pmq">${tile('חברות')}<div class="tx"><b>${esc(s.msg)}</b><small>המחנך ינון אליה</small></div></div>
+   <label class="treat"><input type="checkbox" id="ui2Treat"><span><b>רוצים לפנק את ${nm}?</b><small>עוד 2 נקודות מכם, על ההודעה הזאת</small></span></label><button class="btn ui2gold">קראנו, תודה!</button>`;
+  const close=()=>P.classList.remove('on');P.onclick=e=>{if(e.target===P)close()};
+  P.querySelector('.ui2gold').onclick=()=>{const t=$('ui2Treat').checked;if(act({t:'msgAck',s:state.cur,treat:t?1:0})){close();toast(t?`💛 ${s.first||s.name} קיבל עוד 2 נקודות מכם`:'תודה! המחנך יראה שקראתם')}};
+  requestAnimationFrame(()=>P.classList.add('on'))};
 window.ui2Praise=()=>{const t=($('ui2PrTx').value||'').trim();if(!t){toast('כתבו כמה מילים');return}if(act({t:'praise',s:state.cur,tx:t})){$('ui2PrTx').value='';toast('💌 נשלח! הוא יראה את זה כשייכנס')}};
 
 // ---------- teacher: "על הכנף" — everything students, parents and friends did, with approve buttons ----------
@@ -203,15 +210,17 @@ function feedItems(){const S=state.students,R=[],now=Date.now(),since=now-4*864e
   const icW=w=>/ההורים/.test(w)?'חסד בבית':/חבר/.test(w)?'חברות':/ברזל/.test(w)?'נערי הברזל':/פרסים/.test(w)?'פרסים':/ארמית/.test(w)?'ארמית':/תרומה/.test(w)?'מדליה':'מדליה';
   S.forEach((x,i)=>{const nm=x.first||x.name;
     const a=(x.arr||[]).find(v=>v.d===TODAY);if(a){const ok=KR.zrOn(x,TODAY),can=a.t<=450&&!ok;R.push({ts:a.ts||Date.parse(TODAY+'T05:00:00Z')+a.t*6e4-2*36e5,ic:'זריזין',t:`${nm} נרשם לתפילה`,w:fmtT(a.t)+(ok?' · אושר':a.t<=450?'':' · אחרי 7:30'),act:can?`act({t:'zr',list:[${i}]})&&toast('אושר')`:'',pend:can})}
+    if(x.msgAck&&x.msgAck.tx===x.msg){const k='ack'+x.id+x.msgAck.ts;let dz=[];try{dz=JSON.parse(localStorage.getItem('kr_fdz')||'[]')}catch(e){}if(!dz.includes(k))R.push({ts:x.msgAck.ts,ic:'חסד בבית',t:`ההורים של ${nm} קראו את ההודעה${x.msgAck.treat?' ופינקו ב־2 נקודות':''}`,w:'מההודעה: '+String(x.msg).slice(0,40)+(x.msg.length>40?'…':''),act:`ui2FDz('${k}')`,btn:'אישור',pend:1})}
     (x.goals||[]).filter(g=>(g.st||(g.grade==null?'pending':''))==='pending'&&g.test).forEach(g=>{const T=(state.cls.tests||[]).find(t=>t.id===g.test);R.push({ts:g.ts||now,ic:'מבדק',t:`${nm} הציב יעד: ${g.goal!=null?g.goal:''}${T?' ב'+T.sub:''}`,w:'יעד במבחן',act:`act({t:'goalOk',s:${i},g:'${g.id}'})&&toast('היעד אושר')`,pend:1})});
-    (x.hist||[]).filter(h=>h.ts>since&&!h.u&&!/המחנך/.test(h.who||'')&&h.who!=='זריזין').forEach(h=>R.push({ts:h.ts,ic:icW(h.who||''),t:`${nm} · ${String(h.t).replace(/^מילה טובה מההורים: /,'מילה טובה מההורים: ')}`,w:(h.who||'')+(typeof h.p==='number'&&h.p?` · \u2066${h.p>0?'+':''}${h.p}\u2069`:'')+' · '+fm(h.ts)}))});
+    (x.hist||[]).filter(h=>h.ts>since&&!h.u&&!h.ack&&!/המחנך/.test(h.who||'')&&h.who!=='זריזין').forEach(h=>R.push({ts:h.ts,ic:icW(h.who||''),t:`${nm} · ${String(h.t).replace(/^מילה טובה מההורים: /,'מילה טובה מההורים: ')}`,w:(h.who||'')+(typeof h.p==='number'&&h.p?` · \u2066${h.p>0?'+':''}${h.p}\u2069`:'')+' · '+fm(h.ts)}))});
   (state.cls.reqs||[]).filter(q=>q.st==='pending').forEach(q=>R.push({ts:q.ts||now,ic:'חברות',t:`בקשה לחבורת לימוד${q.name?': '+q.name:''}`,w:'מחכה לאישור',act:`act({t:'grpOk',id:'${q.id}'})&&toast('אושר')`,pend:1}));
   return R.sort((a,b)=>(b.pend?1:0)-(a.pend?1:0)||b.ts-a.ts)}
 function feed(){const T=$('v-teacher');if(!T||ROLE!=='teacher')return;let el=$('ui2Feed');if(!el){$('ui2TWait').insertAdjacentHTML('afterend','<div class="card ui2feed" id="ui2Feed"></div>');el=$('ui2Feed')}
   const A=feedItems(),P=A.filter(r=>r.pend),L=FF==='pend'?P:FF==='today'?A.filter(r=>KR.il(r.ts).date===TODAY):A,zrP=A.filter(r=>r.pend&&r.ic==='זריזין');
   el.innerHTML=`<div class="ui2h"><b>על הכנף</b><small>מה קרה בכיתה</small></div><div class="seg2">${[['all','הכול'],['pend',`לאישור${P.length?' · '+P.length:''}`],['today','היום']].map(([k,t])=>`<button class="${FF===k?'on':''}" onclick="ui2FF('${k}')">${t}</button>`).join('')}</div>`+
-   (L.length?L.slice(0,FOPEN?FN:2).map((r,j)=>`<div class="fi">${tile(r.ic)}<div class="tx"><b>${esc(r.t)}</b><small>${esc(r.w)}</small></div>${r.act?`<button onclick="${r.act.replace(/"/g,'&quot;')}">לאשר</button>`:''}</div>`).join(''):'<div class="emp">אין כאן כלום כרגע</div>')+
+   (L.length?L.slice(0,FOPEN?FN:2).map((r,j)=>`<div class="fi">${tile(r.ic)}<div class="tx"><b>${esc(r.t)}</b><small>${esc(r.w)}</small></div>${r.act?`<button onclick="${r.act.replace(/"/g,'&quot;')}">${r.btn||'לאשר'}</button>`:''}</div>`).join(''):'<div class="emp">אין כאן כלום כרגע</div>')+
    (!FOPEN&&L.length>2?`<button class="more2" onclick="ui2FO(1)">לראות הכול · עוד ${L.length-2}</button>`:'')+(FOPEN&&L.length>FN?`<button class="more2" onclick="ui2FM()">עוד ${L.length-FN}</button>`:'')+(FOPEN?`<button class="more2" onclick="ui2FO(0)">לסגור</button>`:'')+(zrP.length>1?`<button class="btn ui2gold" onclick="act({t:'zr',list:[${zrP.map(r=>r.act.match(/\[(\d+)\]/)[1]).join(',')}]})&&toast('כל הזריזין אושרו')">לאשר את כל ${zrP.length} הזריזין</button>`:'')}
+window.ui2FDz=k=>{let dz=[];try{dz=JSON.parse(localStorage.getItem('kr_fdz')||'[]')}catch(e){}dz.push(k);try{localStorage.setItem('kr_fdz',JSON.stringify(dz.slice(-200)))}catch(e){}feed();tWait()};
 window.ui2FF=k=>{FF=k;FN=25;feed()};window.ui2FO=o=>{FOPEN=!!o;FN=25;feed();if(!o){const e=$('ui2Feed');e&&scrollTo({top:e.getBoundingClientRect().top+scrollY-80,behavior:'smooth'})}};window.ui2FM=()=>{FN+=25;feed()};
 // ---------- hook ----------
 function all(){setup();try{roleBtn();qzTiles();wait();climb();iron();prizes();tWait();feed();ironT();tGrid();parent()}catch(e){console.error(e)}vis()}
